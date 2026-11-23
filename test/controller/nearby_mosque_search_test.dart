@@ -128,7 +128,7 @@ void main() {
     });
     expect(requests.map((r) => r.url.host), [
       'salatime.net',
-      'overpass-api.de',
+      'overpass.openstreetmap.fr',
     ]);
     expect(controller.places.map((p) => p['name']), ['Masjid Nour']);
     await tester.pumpWidget(const SizedBox.shrink());

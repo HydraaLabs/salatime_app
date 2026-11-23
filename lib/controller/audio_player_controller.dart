@@ -152,8 +152,10 @@ class AudioPlayerController extends GetxController {
   // Reciter audio list (built from the selected mp3quran moshaf)
   RxBool isAudioLoading = false.obs;
   List<dynamic> audioData = [];
+  int _audioRequestGeneration = 0;
 
   Future<void> fetchAudio(String id) async {
+    final generation = ++_audioRequestGeneration;
     try {
       audioData.clear();
       isAudioLoading(true);
@@ -173,6 +175,7 @@ class AudioPlayerController extends GetxController {
 
       // Localized sura names from the bundled catalogue, fallback "Sura N"
       final suraNames = await _loadSuraNames();
+      if (isClosed || generation != _audioRequestGeneration) return;
 
       audioData = moshaf.surahList
           .map(
@@ -195,8 +198,10 @@ class AudioPlayerController extends GetxController {
         print("Error fetching data 4444: $e");
       }
     } finally {
-      isAudioLoading(false);
-      update();
+      if (!isClosed && generation == _audioRequestGeneration) {
+        isAudioLoading(false);
+        update();
+      }
     }
   }
 
@@ -235,32 +240,29 @@ class AudioPlayerController extends GetxController {
 
     // Listen to playback state changes
     _playbackSubscription = _audioHandler.playbackState.listen((state) async {
+      if (isClosed) return;
       isPlaying.value = state.playing;
 
       // Update position and handle buffering or paused states
       position.value = state.updatePosition;
-      update();
 
       if (state.processingState == AudioProcessingState.ready) {
         duration.value = currentMediaItem.value?.duration ?? Duration.zero;
       }
 
-      // Automatically play the first audio if the last one is finished
+      // Automatically play the next audio, or pause cleanly at the end of the queue
+      // without popping an unrelated screen if the user navigated elsewhere.
       if (state.processingState == AudioProcessingState.completed &&
           audioList.isNotEmpty) {
-        // Loop modes are handled natively by just_audio; here only the
-        // "no repeat" case needs a decision at the end of the queue.
         if (loopMode.value == LoopMode.off &&
             currentMediaItem.value == audioList.last) {
           await _audioHandler.pause();
-          Get.back();
         } else {
-          // Skip to next if not the last audio
           await _audioHandler.skipToNext();
         }
       }
 
-      update();
+      if (!isClosed) update();
     });
   }
 

@@ -122,18 +122,20 @@ class NearbyMosqueController extends GetxController {
   }
 
   // Overpass API (OpenStreetMap) — free, no API key required.
-  // Main endpoint + public mirrors, tried in order on failure (some
-  // endpoints are unreachable/throttled from certain mobile networks).
+  // Mirrors tried in order when the SalaTime proxy is unreachable.
   static const List<String> _overpassUrls = [
+    'https://overpass.openstreetmap.fr/api/interpreter',
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
-    'https://overpass.nchc.org.tw/api/interpreter',
   ];
   static const String _overpassUserAgent =
-      'SalaTime/1.0 (contact: contact@salatime.net)';
+      'SalaTime/1.0 (+https://salatime.net; contact@salatime.net)';
+  int _searchGeneration = 0;
 
   Future<void> searchNearbyPlaces() async {
+    final generation = ++_searchGeneration;
     SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (isClosed || generation != _searchGeneration) return;
     await prefs.setBool("isLocationDenied", false);
     bool? storedFontSize = prefs.getBool("isLocationDenied");
     if (storedFontSize != null) {
@@ -154,6 +156,7 @@ class NearbyMosqueController extends GetxController {
         );
       }
       await getLocation();
+      if (isClosed || generation != _searchGeneration) return;
       parts = userLocation.value.split(',');
       lat = parts.length == 2 ? double.tryParse(parts[0]) : null;
       lng = parts.length == 2 ? double.tryParse(parts[1]) : null;
@@ -170,13 +173,16 @@ class NearbyMosqueController extends GetxController {
     try {
       final language = Get.locale?.languageCode ?? 'en';
       var results = await _fromSalaTime(lat, lng, kmToRadious, language);
-      results ??= await _fromOverpass(lat, lng, kmToRadious);
+      if (isClosed || generation != _searchGeneration) return;
+      results ??= await _fromOverpass(lat, lng, kmToRadious, language);
+      if (isClosed || generation != _searchGeneration) return;
       if (results != null) {
         places.value = results;
         await _saveResults(lat, lng, kmToRadious, results);
         return;
       }
       final saved = await _savedResults(lat, lng, kmToRadious);
+      if (isClosed || generation != _searchGeneration) return;
       if (saved != null) {
         places.value = saved;
         _notify('nearby_mosques_saved_results'.tr);
@@ -185,11 +191,14 @@ class NearbyMosqueController extends GetxController {
       places.value = [];
       _notify('nearby_mosques_unavailable'.tr, isError: true);
     } catch (e) {
+      if (isClosed || generation != _searchGeneration) return;
       places.value = [];
       if (kDebugMode) print('Nearby mosques error: $e');
       _notify('nearby_mosques_unavailable'.tr, isError: true);
     } finally {
-      isLoading(false);
+      if (!isClosed && generation == _searchGeneration) {
+        isLoading(false);
+      }
     }
   }
 
@@ -241,6 +250,7 @@ class NearbyMosqueController extends GetxController {
     double lat,
     double lng,
     int radiusKm,
+    String language,
   ) async {
     final radius = 1000 * radiusKm;
     final query =
@@ -268,6 +278,8 @@ class NearbyMosqueController extends GetxController {
               ?.toDouble();
           if (eLat == null || eLng == null) continue;
           final Map tags = element['tags'] ?? {};
+          final localizedName =
+              tags['name:$language'] as String? ?? tags['name'] as String?;
           final address = [
             tags['addr:housenumber'],
             tags['addr:street'],
@@ -275,7 +287,7 @@ class NearbyMosqueController extends GetxController {
           ].whereType<String>().join(' ');
           results.add(
             _place(
-              name: tags['name'] as String?,
+              name: localizedName,
               address: address,
               lat: eLat,
               lng: eLng,
@@ -378,10 +390,13 @@ class NearbyMosqueController extends GetxController {
   }
 
   // search by distance function
-  void loadKmDropdownValue(String newValue) async {
+  void loadKmDropdownValue(String newValue) {
     km.value = newValue;
     splitKm = km.split(" ");
-    kmToRadious = int.parse(splitKm[0]);
+    final parsed = int.tryParse(splitKm.first);
+    if (parsed != null && parsed > 0) {
+      kmToRadious = parsed;
+    }
     update();
   }
 }

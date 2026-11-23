@@ -84,7 +84,10 @@ class ApiClient extends GetxService {
     var endpoint = Uri.parse(appBaseUrl + uri);
     if (query != null && query.isNotEmpty) {
       endpoint = endpoint.replace(
-        queryParameters: query.map((key, value) => MapEntry(key, '$value')),
+        queryParameters: {
+          ...endpoint.queryParameters,
+          ...query.map((key, value) => MapEntry(key, '$value')),
+        },
       );
     }
     final cacheKey = endpoint.toString();
@@ -105,14 +108,18 @@ class ApiClient extends GetxService {
           .timeout(Duration(seconds: timeoutInSeconds));
 
       if (cacheable && response0.statusCode == 200) {
-        await _resolvedCacheManager.putFile(
-          cacheKey,
-          response0.bodyBytes,
-          key: cacheKey,
-          eTag: response0.headers['etag'],
-          maxAge: _staticResponseTtl,
-          fileExtension: 'json',
-        );
+        try {
+          await _resolvedCacheManager.putFile(
+            cacheKey,
+            response0.bodyBytes,
+            key: cacheKey,
+            eTag: response0.headers['etag'],
+            maxAge: _staticResponseTtl,
+            fileExtension: 'json',
+          );
+        } catch (_) {
+          // A local cache write failure must never discard a valid live response.
+        }
       }
 
       if (kDebugMode) {
@@ -236,21 +243,24 @@ class ApiClient extends GetxService {
       statusCode: response.statusCode,
       statusText: response.reasonPhrase,
     );
-    if (response0.statusCode != 200 &&
-        response0.body != null &&
-        response0.body is! String) {
-      if (response0.body.toString().startsWith('{errors: [{code:')) {
-        ErrorResponse errorResponse = ErrorResponse.fromJson(response0.body);
+    if (response0.statusCode != 200 && response0.body is Map) {
+      final bodyMap = response0.body as Map;
+      if (bodyMap['errors'] is List) {
+        try {
+          ErrorResponse errorResponse = ErrorResponse.fromJson(bodyMap);
+          if (errorResponse.errors?.isNotEmpty == true) {
+            response0 = Response(
+              statusCode: response0.statusCode,
+              body: response0.body,
+              statusText: errorResponse.errors!.first.message,
+            );
+          }
+        } catch (_) {}
+      } else if (bodyMap['message'] is String) {
         response0 = Response(
           statusCode: response0.statusCode,
           body: response0.body,
-          statusText: errorResponse.errors![0].message,
-        );
-      } else if (response0.body.toString().startsWith('{message')) {
-        response0 = Response(
-          statusCode: response0.statusCode,
-          body: response0.body,
-          statusText: response0.body['message'],
+          statusText: bodyMap['message'] as String,
         );
       }
     } else if (response0.statusCode != 200 && response0.body == null) {

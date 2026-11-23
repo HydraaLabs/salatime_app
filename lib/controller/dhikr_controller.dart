@@ -43,13 +43,15 @@ class DhikrController extends GetxController implements GetxService {
     String arabicDescription,
   ) {
     final dhikrId = DateTime.now().millisecondsSinceEpoch.toString();
-    dhikrList.add(LocalDhikrModel(
-      id: dhikrId,
-      englishName: englishName,
-      arabicName: arabicName,
-      englishDescription: englishDescription,
-      arabicDescription: arabicDescription,
-    ));
+    dhikrList.add(
+      LocalDhikrModel(
+        id: dhikrId,
+        englishName: englishName,
+        arabicName: arabicName,
+        englishDescription: englishDescription,
+        arabicDescription: arabicDescription,
+      ),
+    );
 
     LocalDhikrStorage.saveDhikrList(dhikrList);
   }
@@ -60,15 +62,15 @@ class DhikrController extends GetxController implements GetxService {
     });
   }
 
-////////////////////////////////////////////
-// local variable
+  ////////////////////////////////////////////
+  // local variable
   RxBool isDikirDetailsLoading = false.obs;
   DikirDetailsModel? dikirDetailApiData;
 
   RxBool isDikirListLoading = false.obs;
   DikirListModel? dikirListApiData;
 
-// get dua list form here
+  // get dua list form here
   Future<void> fetchDikirListData() async {
     try {
       isDikirListLoading(true);
@@ -88,7 +90,7 @@ class DhikrController extends GetxController implements GetxService {
     }
   }
 
-// get dua details function
+  // get dua details function
   Future<void> fetchDikirDetailsData({String? dikirId}) async {
     try {
       isDikirDetailsLoading(true);
@@ -140,28 +142,34 @@ class LocalDhikrStorage {
     final prefs = await SharedPreferences.getInstance();
     int count = prefs.getInt(dhikrId) ?? 0;
     count++;
-    prefs.setInt(dhikrId, count);
+    await prefs.setInt(dhikrId, count);
   }
 
   static Future<void> deleteDhikrCount(String dhikrId) async {
     final prefs = await SharedPreferences.getInstance();
-    prefs.remove(dhikrId);
+    await prefs.remove(dhikrId);
   }
 
   static Future<void> saveDhikrList(List<LocalDhikrModel> dhikrList) async {
     final prefs = await SharedPreferences.getInstance();
-    final jsonString =
-        jsonEncode(dhikrList.map((dhikr) => dhikr.toJson()).toList());
-    prefs.setString(dhikrListKey, jsonString);
+    final jsonString = jsonEncode(
+      dhikrList.map((dhikr) => dhikr.toJson()).toList(),
+    );
+    await prefs.setString(dhikrListKey, jsonString);
   }
 
   static Future<List<LocalDhikrModel>> loadDhikrList() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = prefs.getString(dhikrListKey);
-    if (jsonString != null) {
-      final List<dynamic> decodedList = jsonDecode(jsonString);
-      return decodedList.map((item) => LocalDhikrModel.fromJson(item)).toList();
-    } else {
+    if (jsonString == null) return [];
+    try {
+      final decoded = jsonDecode(jsonString);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(LocalDhikrModel.fromJson)
+          .toList();
+    } catch (_) {
       return [];
     }
   }
@@ -177,11 +185,11 @@ class LocalStorage {
     final prefs = await SharedPreferences.getInstance();
     int count = prefs.getInt(dhikrId) ?? 0;
     count++;
-    prefs.setInt(dhikrId, count);
+    await prefs.setInt(dhikrId, count);
   }
 
   static Future<void> deleteDhikrCount(String dhikrId) async {
     final prefs = await SharedPreferences.getInstance();
-    prefs.remove(dhikrId);
+    await prefs.remove(dhikrId);
   }
 }

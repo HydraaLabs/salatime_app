@@ -29,7 +29,8 @@ class ModernNextPrayerCard extends StatefulWidget {
   State<ModernNextPrayerCard> createState() => _ModernNextPrayerCardState();
 }
 
-class _ModernNextPrayerCardState extends State<ModernNextPrayerCard> {
+class _ModernNextPrayerCardState extends State<ModernNextPrayerCard>
+    with WidgetsBindingObserver {
   Timer? _ticker;
   Duration _remaining = Duration.zero;
   final ScrollController _prayerScrollController = ScrollController();
@@ -39,12 +40,32 @@ class _ModernNextPrayerCardState extends State<ModernNextPrayerCard> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _recompute();
+    _startTicker();
+  }
+
+  void _startTicker() {
+    _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _recompute());
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _recompute();
+      _startTicker();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      _ticker?.cancel();
+      _ticker = null;
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     _prayerScrollController.dispose();
     super.dispose();

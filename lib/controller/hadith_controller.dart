@@ -2,7 +2,9 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 import 'package:salatime/helper/debug_http_client.dart';
 
 import 'package:salatime/data/model/response/hadis_book_model.dart';
@@ -13,9 +15,16 @@ import 'package:salatime/view/base/custom_snackbar.dart';
 /// Hadith data provider: fawazahmed0/hadith-api (static JSON on jsDelivr CDN,
 /// no API key required). Replaces the defunct hadithapi.com integration.
 class HadithController extends GetxController {
+  HadithController({http.Client? httpClient})
+    : _http = httpClient ?? appHttpClient;
+
+  final http.Client _http;
+
   // local variable
   RxBool isLoadingHadithChapter = false.obs;
   RxBool isLoadingHadith = false.obs;
+  int _chaptersGeneration = 0;
+  int _hadithGeneration = 0;
 
   static const String _cdnBase =
       'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
@@ -84,7 +93,7 @@ class HadithController extends GetxController {
   HadithChapterModel? hadithChapterModel;
   HadithModel? hadithModel;
 
-  // In-memory cache: slug -> {'translation': decodedJson, 'arabic': decodedJson}
+  // In-memory cache: "prefix:slug" -> {'translation': decodedJson, 'arabic': decodedJson}
   final Map<String, Map<String, dynamic>> _bookCache = {};
 
   Map<String, dynamic>? _bookInfo(String slug) {
@@ -103,27 +112,44 @@ class HadithController extends GetxController {
   }
 
   Future<Map<String, dynamic>> _fetchEdition(String editionName) async {
-    final response = await appHttpClient.get(
-      Uri.parse('$_cdnBase/$editionName.min.json'),
-    );
+    final response = await _http
+        .get(Uri.parse('$_cdnBase/$editionName.min.json'))
+        .timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
-      throw Exception('Failed to load edition $editionName '
-          '(status ${response.statusCode})');
+      throw Exception(
+        'Failed to load edition $editionName '
+        '(status ${response.statusCode})',
+      );
     }
-    return jsonDecode(response.body) as Map<String, dynamic>;
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map<String, dynamic>) {
+      throw FormatException('Invalid hadith edition payload: $editionName');
+    }
+    return decoded;
   }
 
-  // Downloads (once per session) the translation + arabic editions of a book.
+  // Downloads (once per session & language) the translation + arabic editions.
   Future<Map<String, dynamic>> _loadBook(String slug) async {
-    if (_bookCache.containsKey(slug)) return _bookCache[slug]!;
     final info = _bookInfo(slug);
     if (info == null) throw Exception('Unknown hadith book: $slug');
-    final results = await Future.wait([
-      _fetchEdition('${_editionPrefix(info)}-$slug'),
-      _fetchEdition('ara-$slug'),
-    ]);
-    final cached = {'translation': results[0], 'arabic': results[1]};
-    _bookCache[slug] = cached;
+    final prefix = _editionPrefix(info);
+    final cacheKey = '$prefix:$slug';
+    final cachedBook = _bookCache[cacheKey];
+    if (cachedBook != null) return cachedBook;
+
+    late final Map<String, dynamic> cached;
+    if (prefix == 'ara') {
+      // Avoid downloading the multi-megabyte Arabic edition twice.
+      final arabic = await _fetchEdition('ara-$slug');
+      cached = {'translation': arabic, 'arabic': arabic};
+    } else {
+      final results = await Future.wait([
+        _fetchEdition('$prefix-$slug'),
+        _fetchEdition('ara-$slug'),
+      ]);
+      cached = {'translation': results[0], 'arabic': results[1]};
+    }
+    _bookCache[cacheKey] = cached;
     return cached;
   }
 
@@ -159,10 +185,12 @@ class HadithController extends GetxController {
 
   // get hadith chaptar here
   getHadithBookChaptersData(arguments) async {
+    final generation = ++_chaptersGeneration;
     isLoadingHadithChapter(true);
     try {
       final String slug = arguments.toString();
       final book = await _loadBook(slug);
+      if (isClosed || generation != _chaptersGeneration) return;
       final sections =
           (book['translation']['metadata']?['sections'] as Map?) ?? {};
       final arabicSections =
@@ -188,9 +216,9 @@ class HadithController extends GetxController {
         message: 'success',
         chapters: chapters,
       );
-      update();
     } catch (error) {
-      print("Error fetching data: $error");
+      if (kDebugMode) print("Error fetching data: $error");
+      if (isClosed || generation != _chaptersGeneration) return;
       hadithChapterModel = HadithChapterModel(
         status: 500,
         message: 'error',
@@ -198,17 +226,22 @@ class HadithController extends GetxController {
       );
       showCustomSnackBar("please_try_again".tr, isError: true);
     } finally {
-      isLoadingHadithChapter(false);
+      if (!isClosed && generation == _chaptersGeneration) {
+        isLoadingHadithChapter(false);
+        update();
+      }
     }
   }
 
   // get hadith data here
   getAllHadithData(bookName, chapter) async {
+    final generation = ++_hadithGeneration;
     isLoadingHadith(true);
     try {
       final String slug = bookName.toString();
       final String chapterNumber = chapter.toString();
       final book = await _loadBook(slug);
+      if (isClosed || generation != _hadithGeneration) return;
       final info = _bookInfo(slug)!;
 
       final translationHadiths =
@@ -271,9 +304,9 @@ class HadithController extends GetxController {
         message: 'success',
         hadiths: Hadiths(data: data, total: data.length),
       );
-      update();
     } catch (error) {
-      print("Error fetching data: $error");
+      if (kDebugMode) print("Error fetching data: $error");
+      if (isClosed || generation != _hadithGeneration) return;
       hadithModel = HadithModel(
         status: 500,
         message: 'error',
@@ -281,7 +314,10 @@ class HadithController extends GetxController {
       );
       showCustomSnackBar("please_try_again".tr, isError: true);
     } finally {
-      isLoadingHadith(false);
+      if (!isClosed && generation == _hadithGeneration) {
+        isLoadingHadith(false);
+        update();
+      }
     }
   }
 }

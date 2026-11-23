@@ -90,12 +90,7 @@ void main() {
 
       expect(locations.cachedReads, 1);
       expect(compassSubscriptions, 0);
-      expect(
-        find.text(
-          'location_service_permission_denied_for_getting_this_service_please_enable_location',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('travel_location_error'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },

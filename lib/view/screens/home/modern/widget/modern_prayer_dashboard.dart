@@ -43,7 +43,8 @@ class ModernPrayerDashboard extends StatefulWidget {
   State<ModernPrayerDashboard> createState() => _ModernPrayerDashboardState();
 }
 
-class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
+class _ModernPrayerDashboardState extends State<ModernPrayerDashboard>
+    with WidgetsBindingObserver {
   Timer? _ticker;
   Duration? _remaining;
   PrayerDisplayPhase? _phase;
@@ -72,6 +73,7 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _notificationChanges = PrayerNotificationPreferences.changes.listen((_) {
       if (mounted) unawaited(_loadNotificationStates());
     });
@@ -85,10 +87,28 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
     _recomputeCountdown();
     unawaited(_loadNotificationStates());
     unawaited(_loadMiddleNightReminder());
+    _startTicker();
+  }
+
+  void _startTicker() {
+    _ticker?.cancel();
     _ticker = Timer.periodic(
       const Duration(seconds: 1),
       (_) => _recomputeCountdown(),
     );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _recomputeCountdown();
+      _startTicker();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      _ticker?.cancel();
+      _ticker = null;
+    }
   }
 
   Future<void> _loadNotificationStates() async {
@@ -226,6 +246,7 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     unawaited(_notificationChanges?.cancel());
     unawaited(_reminderChanges?.cancel());
     _ticker?.cancel();

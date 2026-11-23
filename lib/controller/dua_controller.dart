@@ -21,11 +21,11 @@ class DuaController extends GetxController implements GetxService {
     super.onInit();
   }
 
-// local variable
+  // local variable
   RxBool isDuaListLoading = false.obs;
   DuaListModel? duaApiData;
 
-// get dua list form here
+  // get dua list form here
   Future<void> fetchDuaListData({String? translatorId}) async {
     try {
       isDuaListLoading(true);
@@ -49,7 +49,7 @@ class DuaController extends GetxController implements GetxService {
   RxBool isDuaDetailsLoading = false.obs;
   DuaDetailsModel? duaDetailApiData;
 
-// get dua details function
+  // get dua details function
   Future<void> fetchDuaDetailsData({String? duaId}) async {
     try {
       isDuaDetailsLoading(true);
@@ -81,13 +81,15 @@ class DuaController extends GetxController implements GetxService {
     String arabicDescription,
   ) {
     final duaId = DateTime.now().millisecondsSinceEpoch.toString();
-    duaList.add(LocalDuaModel(
-      id: duaId,
-      englishName: englishName,
-      arabicName: arabicName,
-      englishDescription: englishDescription,
-      arabicDescription: arabicDescription,
-    ));
+    duaList.add(
+      LocalDuaModel(
+        id: duaId,
+        englishName: englishName,
+        arabicName: arabicName,
+        englishDescription: englishDescription,
+        arabicDescription: arabicDescription,
+      ),
+    );
 
     LocalDuaStorage.saveDuaList(duaList);
   }
@@ -104,22 +106,27 @@ class LocalDuaStorage {
 
   static Future<void> deleteDuaCount(String duaId) async {
     final prefs = await SharedPreferences.getInstance();
-    prefs.remove(duaId);
+    await prefs.remove(duaId);
   }
 
   static Future<void> saveDuaList(List<LocalDuaModel> duaList) async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = jsonEncode(duaList.map((dua) => dua.toJson()).toList());
-    prefs.setString(duaListKey, jsonString);
+    await prefs.setString(duaListKey, jsonString);
   }
 
   static Future<List<LocalDuaModel>> loadDuaList() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = prefs.getString(duaListKey);
-    if (jsonString != null) {
-      final List<dynamic> decodedList = jsonDecode(jsonString);
-      return decodedList.map((item) => LocalDuaModel.fromJson(item)).toList();
-    } else {
+    if (jsonString == null) return [];
+    try {
+      final decoded = jsonDecode(jsonString);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(LocalDuaModel.fromJson)
+          .toList();
+    } catch (_) {
       return [];
     }
   }

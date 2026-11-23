@@ -163,8 +163,8 @@ class ZakatCalculatorController extends GetxController {
       totalZakat.clear();
       return false;
     }
-    if (equalResult > threshold) {
-      total_zakat = equalResult * 0.025;
+    if (equalResult >= threshold) {
+      total_zakat = (equalResult * 0.025 * 100).roundToDouble() / 100;
       totalZakat.text = [
         currencySymbol,
         total_zakat.toString(),

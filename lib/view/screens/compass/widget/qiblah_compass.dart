@@ -144,14 +144,15 @@ class _QiblahCompassWidgetState extends State<QiblahCompassWidget> {
       stream: _qiblahStream,
       builder: (_, snapshot) {
         if (snapshot.hasError) {
+          final error = snapshot.error;
+          final messageKey =
+              error is StateError && error.message == 'compass_not_available'
+              ? 'our_compass_not_support_in_your_device'
+              : 'travel_location_error';
           return Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Text(
-                'location_service_permission_denied_for_getting_this_service_please_enable_location'
-                    .tr,
-                textAlign: TextAlign.center,
-              ),
+              child: Text(messageKey.tr, textAlign: TextAlign.center),
             ),
           );
         }

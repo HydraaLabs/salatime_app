@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:salatime/data/model/response/juz_list_model.dart';
@@ -35,7 +36,11 @@ class OfflineQuranController extends GetxController {
   RxList<OfflineSurahListModel> surahList = <OfflineSurahListModel>[].obs;
 
   Future<void> loadSurahList() async {
-    print('Loading offline surah list...');
+    if (surahList.isNotEmpty) {
+      isLoading.value = false;
+      return;
+    }
+    if (kDebugMode) debugPrint('Loading offline surah list...');
     try {
       final String response = await rootBundle.loadString(
         'assets/quran/surah_list.json',
@@ -46,7 +51,7 @@ class OfflineQuranController extends GetxController {
           .map((e) => OfflineSurahListModel.fromJson(e))
           .toList();
     } catch (e) {
-      print('Error loading surah list: $e');
+      if (kDebugMode) debugPrint('Error loading surah list: $e');
     } finally {
       isLoading.value = false;
       update();
@@ -130,7 +135,11 @@ class OfflineQuranController extends GetxController {
   RxBool isJuzzLoading = true.obs;
   JuzListModel? juzListApiData;
   Future<void> loadJuzzList() async {
-    print('Loading offline juzz list...');
+    if (juzListApiData != null) {
+      isJuzzLoading.value = false;
+      return;
+    }
+    if (kDebugMode) debugPrint('Loading offline juzz list...');
     try {
       final String response = await rootBundle.loadString(
         'assets/quran/juzz_list.json',
@@ -138,9 +147,10 @@ class OfflineQuranController extends GetxController {
       final data = json.decode(response);
       juzListApiData = JuzListModel.fromJson(data);
     } catch (e) {
-      print('Error loading juzz list: $e');
+      if (kDebugMode) debugPrint('Error loading juzz list: $e');
     } finally {
       isJuzzLoading.value = false;
+      update();
     }
   }
 

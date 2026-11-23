@@ -10,7 +10,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:salatime/helper/prayer_time_zones.dart';
-import 'package:http/http.dart' as http;
+import 'package:salatime/helper/debug_http_client.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1124,53 +1124,79 @@ class PrayerTimeController extends GetxController implements GetxService {
     }
   }
 
+  static DateTime? _parsePrayerClock(String? clock) {
+    if (clock == null) return null;
+    final trimmed = clock.trim();
+    final match = RegExp(
+      r'^(\d{1,2}):(\d{2})(?::(\d{2}))?$',
+    ).firstMatch(trimmed);
+    if (match == null) return null;
+    final hour = int.tryParse(match.group(1)!);
+    final minute = int.tryParse(match.group(2)!);
+    final second = match.group(3) != null ? int.tryParse(match.group(3)!) : 0;
+    if (hour == null ||
+        minute == null ||
+        second == null ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59 ||
+        second < 0 ||
+        second > 59) {
+      return null;
+    }
+    return DateTime(2000, 1, 1, hour, minute, second);
+  }
+
   // Get Prayer Owakt Function
-  prayerNameAndTimes() {
-    // Get Cuttent Time Variable =====>
-    String currentTime = DateFormat.Hms().format(DateTime.now());
-    // print("currentTime========> $currentTime");
-    //18:15:56
-    var finalCurrentTime = DateTime.parse('2000-01-01 $currentTime');
-    var apiwaktTime = PrayerTimeAdjustmentController.adjustedDay(
-      prayerTimeModel!.data,
-    )!;
-    if (finalCurrentTime.isBefore(
-      DateTime.parse('2000-01-01 ${apiwaktTime.fajrStart}:00'),
-    )) {
+  void prayerNameAndTimes() {
+    final data = prayerTimeModel?.data;
+    if (data == null) return;
+    final apiwaktTime = PrayerTimeAdjustmentController.adjustedDay(data);
+    if (apiwaktTime == null) return;
+
+    final now = DateTime.now();
+    final finalCurrentTime = DateTime(
+      2000,
+      1,
+      1,
+      now.hour,
+      now.minute,
+      now.second,
+    );
+    final fajr = _parsePrayerClock(apiwaktTime.fajrStart);
+    final sunrise = _parsePrayerClock(apiwaktTime.sunrise);
+    final zuhr = _parsePrayerClock(apiwaktTime.zuhrStart);
+    final asr = _parsePrayerClock(apiwaktTime.asrStart);
+    final maghrib = _parsePrayerClock(apiwaktTime.maghribStart);
+    var isha = _parsePrayerClock(apiwaktTime.ishaStart);
+    if (isha != null && maghrib != null && isha.isBefore(maghrib)) {
+      isha = isha.add(const Duration(days: 1));
+    }
+
+    if (fajr != null && finalCurrentTime.isBefore(fajr)) {
       currentWaqtName.value = "fajr".tr;
-      currentWaktTime.value = apiwaktTime.fajrStart.toString();
-    } else if (finalCurrentTime.isBefore(
-      DateTime.parse('2000-01-01 ${apiwaktTime.sunrise}:00'),
-    )) {
+      currentWaktTime.value = apiwaktTime.fajrStart!;
+    } else if (sunrise != null && finalCurrentTime.isBefore(sunrise)) {
       currentWaqtName.value = "sunrise".tr;
-      currentWaktTime.value = apiwaktTime.sunrise.toString();
-    } else if (finalCurrentTime.isBefore(
-      DateTime.parse('2000-01-01 ${apiwaktTime.zuhrStart}:00'),
-    )) {
-      currentWaqtName.value = DateTime.now().weekday == DateTime.friday
+      currentWaktTime.value = apiwaktTime.sunrise!;
+    } else if (zuhr != null && finalCurrentTime.isBefore(zuhr)) {
+      currentWaqtName.value = now.weekday == DateTime.friday
           ? "jumuah".tr
           : "dhuhr".tr;
-      currentWaktTime.value = apiwaktTime.zuhrStart.toString();
-    } else if (finalCurrentTime.isBefore(
-      DateTime.parse('2000-01-01 ${apiwaktTime.asrStart}:00'),
-    )) {
+      currentWaktTime.value = apiwaktTime.zuhrStart!;
+    } else if (asr != null && finalCurrentTime.isBefore(asr)) {
       currentWaqtName.value = "asr".tr;
-      currentWaktTime.value = apiwaktTime.asrStart.toString();
-    } else if (finalCurrentTime.isBefore(
-      DateTime.parse('2000-01-01 ${apiwaktTime.maghribStart}:00'),
-    )) {
+      currentWaktTime.value = apiwaktTime.asrStart!;
+    } else if (maghrib != null && finalCurrentTime.isBefore(maghrib)) {
       currentWaqtName.value = "magrib".tr;
-      currentWaktTime.value = apiwaktTime.maghribStart.toString();
-    } else if (finalCurrentTime.isBefore(
-      DateTime.parse('2000-01-01 ${apiwaktTime.ishaStart}:00'),
-    )) {
+      currentWaktTime.value = apiwaktTime.maghribStart!;
+    } else if (isha != null && finalCurrentTime.isBefore(isha)) {
       currentWaqtName.value = "isha".tr;
-      currentWaktTime.value = apiwaktTime.ishaStart.toString();
-    } else if (finalCurrentTime.isAfter(
-      DateTime.parse('2000-01-01 ${apiwaktTime.fajrStart}:00'),
-    )) {
+      currentWaktTime.value = apiwaktTime.ishaStart!;
+    } else if (fajr != null) {
       currentWaqtName.value = "fajr".tr;
-      currentWaktTime.value = apiwaktTime.fajrStart.toString();
+      currentWaktTime.value = apiwaktTime.fajrStart!;
     }
   }
 
@@ -1180,12 +1206,22 @@ class PrayerTimeController extends GetxController implements GetxService {
   // Online city search (Nominatim / OpenStreetMap)
   RxList<CitySuggestionModel> citySuggestions = <CitySuggestionModel>[].obs;
   Timer? _citySearchDebounce;
+  int _citySearchGeneration = 0;
+
+  @override
+  void onClose() {
+    _citySearchDebounce?.cancel();
+    _citySearchGeneration++;
+    citySearchController.dispose();
+    super.onClose();
+  }
 
   /// Debounced entry point called from the search field.
   void onCitySearchChanged(String query) {
     search.value = query;
     _citySearchDebounce?.cancel();
     if (query.trim().length < 2) {
+      _citySearchGeneration++;
       citySuggestions.clear();
       return;
     }
@@ -1197,6 +1233,7 @@ class PrayerTimeController extends GetxController implements GetxService {
 
   /// Search cities online via Nominatim (OpenStreetMap).
   Future<void> searchCitiesOnline(String query) async {
+    final generation = ++_citySearchGeneration;
     try {
       isCityListLoading(true);
       final lang = Get.locale?.languageCode ?? 'en';
@@ -1205,10 +1242,15 @@ class PrayerTimeController extends GetxController implements GetxService {
         '?q=${Uri.encodeComponent(query)}'
         '&format=jsonv2&limit=8&addressdetails=1&accept-language=$lang',
       );
-      final response = await http.get(
-        uri,
-        headers: const {'User-Agent': 'SalaTime/1.0 (contact@salatime.net)'},
-      );
+      final response = await appHttpClient
+          .get(
+            uri,
+            headers: const {
+              'User-Agent': 'SalaTime/1.0 (contact@salatime.net)',
+            },
+          )
+          .timeout(const Duration(seconds: 10));
+      if (isClosed || generation != _citySearchGeneration) return;
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
         citySuggestions.value = data
@@ -1222,7 +1264,9 @@ class PrayerTimeController extends GetxController implements GetxService {
         print("Error searching cities: $e");
       }
     } finally {
-      isCityListLoading(false);
+      if (!isClosed && generation == _citySearchGeneration) {
+        isCityListLoading(false);
+      }
     }
   }
 

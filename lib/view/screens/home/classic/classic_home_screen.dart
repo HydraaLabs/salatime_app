@@ -4,7 +4,6 @@ import 'package:salatime/view/screens/daily/daily_verse_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:salatime/controller/internet_check_controller.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
 import 'package:salatime/controller/quran_settings_controller.dart';
@@ -14,6 +13,7 @@ import 'package:salatime/helper/route_helper.dart';
 import 'package:salatime/helper/time_adjustment_helper.dart';
 import 'package:salatime/helper/translator_helper.dart';
 import 'package:salatime/shimmer/all_shimmer_loder.dart';
+import 'package:salatime/util/app_constants.dart';
 import 'package:salatime/util/dimensions.dart';
 import 'package:salatime/util/images.dart';
 import 'package:salatime/util/styles.dart';
@@ -29,7 +29,6 @@ class ClassicHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasInternet = Get.find<InternetController>().hasInternet.value;
     return GetBuilder<SettingsController>(
       builder: (settingsController) {
         return GetBuilder<PrayerTimeController>(
@@ -41,12 +40,12 @@ class ClassicHomeScreen extends StatelessWidget {
             final mosqueData = settingsController.mosqueSettingsApiData?.data;
 
             return Scaffold(
-              appBar: isLoading || mosqueData == null
+              appBar: isLoading
                   ? null
                   : _buildAppBar(context, mosqueData, prayerTimeController),
               body: SafeArea(
                 top: true,
-                child: isLoading || mosqueData == null && !hasInternet
+                child: isLoading
                     ? const DashbordShimmerScreen()
                     : _buildBody(context, prayerTimeController),
               ),
@@ -61,9 +60,12 @@ class ClassicHomeScreen extends StatelessWidget {
     SettingsController settingsController,
     PrayerTimeController prayerTimeController,
   ) {
+    final hasPrayerData = prayerTimeController.prayerTimeModel != null;
+    if (hasPrayerData) {
+      return false;
+    }
     return settingsController.isMosqueSettingsLoading.value ||
-        prayerTimeController.isprayerTimeLoading.value ||
-        settingsController.mosqueSettingsApiData == null;
+        prayerTimeController.isprayerTimeLoading.value;
   }
 
   PreferredSizeWidget _buildAppBar(
@@ -96,7 +98,9 @@ class ClassicHomeScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          mosqueData.mosqueName.toString(),
+          (mosqueData?.mosqueName?.toString().trim().isNotEmpty == true)
+              ? mosqueData.mosqueName.toString()
+              : AppConstants.APP_NAME,
           style: robotoRegular.copyWith(
             fontSize: Dimensions.FONT_SIZE_OVER_LARGE + 2,
             color: isDark ? null : theme.cardColor,

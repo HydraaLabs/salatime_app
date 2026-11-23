@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:salatime/controller/nearby_mosque_controller.dart';
 import 'package:salatime/helper/mosque_directions.dart';
 import 'package:salatime/helper/translator_helper.dart';
@@ -164,7 +165,19 @@ class _NearbyMosqueState extends State<NearbyMosque> {
                                         urlTemplate:
                                             'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                                         userAgentPackageName:
-                                            'com.example.zabi',
+                                            'net.salatime.app',
+                                      ),
+                                      RichAttributionWidget(
+                                        attributions: [
+                                          TextSourceAttribution(
+                                            'OpenStreetMap contributors',
+                                            onTap: () => launchUrl(
+                                              Uri.parse(
+                                                'https://www.openstreetmap.org/copyright',
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                       MarkerLayer(
                                         markers: [

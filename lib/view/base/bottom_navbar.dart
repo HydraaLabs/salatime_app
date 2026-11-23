@@ -108,8 +108,9 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
       );
       return;
     }
-    // Prevent access to online-only pages without internet
-    if ((index == 3 || index == 4) && !internetController.hasInternet.value) {
+    // Keep More (Settings, Offline Quran, Dhikr, Dua, Zakat) accessible offline.
+    // Nearby Mosques still prompts when offline.
+    if (index == 3 && !internetController.hasInternet.value) {
       showNoInternetDialog();
       return;
     }

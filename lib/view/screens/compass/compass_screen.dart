@@ -109,7 +109,28 @@ class _CompassScreenState extends State<CompassScreen> {
                 // Error message show here--.
                 if (snapshot.hasError) {
                   return Center(
-                    child: Text("error: ${snapshot.error.toString()}".tr),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'travel_location_error'.tr,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16.0),
+                          ElevatedButton(
+                            onPressed: _retry,
+                            child: Text('try_again'.tr),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => setState(() => _showMap = true),
+                            icon: const Icon(Icons.map_outlined),
+                            label: Text('qibla_map'.tr),
+                          ),
+                        ],
+                      ),
+                    ),
                   );
                 }
 
@@ -118,6 +139,13 @@ class _CompassScreenState extends State<CompassScreen> {
                   // QiblahCompass page return here-->
                   return QiblahCompassWidget(isActive: widget.isActive);
                 }
+                final openSettingsAction = switch (errorKey) {
+                  'location_service_denied_forever_for_getting_this_service_please_enable_location' =>
+                    openAppSettings,
+                  'please_enable_location_service' =>
+                    Geolocator.openLocationSettings,
+                  _ => null,
+                };
                 // error message---.
                 return Center(
                   child: Padding(
@@ -131,6 +159,13 @@ class _CompassScreenState extends State<CompassScreen> {
                           onPressed: _retry,
                           child: Text('try_again'.tr),
                         ),
+                        if (openSettingsAction != null) ...[
+                          const SizedBox(height: 8.0),
+                          OutlinedButton(
+                            onPressed: () => openSettingsAction(),
+                            child: Text('open_settings'.tr),
+                          ),
+                        ],
                         TextButton.icon(
                           onPressed: () => setState(() => _showMap = true),
                           icon: const Icon(Icons.map_outlined),
