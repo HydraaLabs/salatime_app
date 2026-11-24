@@ -119,9 +119,9 @@ Privasi: {PRIVACY}""",
 
 # Release notes for these locales; keep them in step with WHATS_NEW for each release.
 NEW_LOCALE_WHATS_NEW = {
-    'tr': 'İlk açılışta ve metin seçimi menüsünde kararlılık düzeltmeleri. Konum geçici olarak alınamadığında daha anlaşılır bir mesaj.',
-    'id': 'Perbaikan stabilitas saat pertama dibuka dan di menu pilihan teks. Pesan lebih jelas saat lokasi sementara tidak tersedia.',
-    'ms': 'Pembaikan kestabilan semasa pelancaran pertama dan dalam menu pilihan teks. Mesej lebih jelas apabila lokasi tidak tersedia buat sementara.',
-    'es-ES': 'Correcciones de estabilidad al abrir la app por primera vez y en el menú de selección de texto. Mensaje más claro cuando la ubicación no está disponible temporalmente.',
-    'es-MX': 'Correcciones de estabilidad al abrir la app por primera vez y en el menú de selección de texto. Mensaje más claro cuando la ubicación no está disponible temporalmente.',
+    'tr': 'Kararlılık ve performans iyileştirmeleri: daha güvenilir namaz alarmı güncellemeleri, daha hızlı hadis ve yakındaki cami yüklemesi, geliştirilmiş çevrimdışı erişim ve arka planda daha düşük pil tüketimi.',
+    'id': 'Peningkatan stabilitas dan performa: pembaruan alarm sholat lebih andal, pemuatan hadis dan masjid terdekat lebih cepat, akses offline lebih baik, serta penggunaan baterai latar belakang lebih hemat.',
+    'ms': 'Penambahbaikan kestabilan dan prestasi: kemas kini penggera solat lebih stabil, pemuatan hadis dan masjid berdekatan lebih pantas, akses luar talian lebih baik serta penggunaan bateri latar belakang lebih jimat.',
+    'es-ES': 'Mejoras de estabilidad y rendimiento: actualizaciones más fiables de las alarmas de oración, carga más rápida de hadices y mezquitas cercanas, mejor acceso sin conexión y menor consumo de batería en segundo plano.',
+    'es-MX': 'Mejoras de estabilidad y rendimiento: actualizaciones más fiables de las alarmas de oración, carga más rápida de hadices y mezquitas cercanas, mejor acceso sin conexión y menor consumo de batería en segundo plano.',
 }

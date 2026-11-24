@@ -44,15 +44,15 @@ KEYWORDS = {
     'ar-SA': 'صلاة,مواقيت,أذان,قبلة,زكاة,هجري,أذكار,دعاء,مساجد,رمضان',
 }
 WHATS_NEW = {
-    'fr-FR': 'Corrections de stabilité au premier lancement et dans le menu de sélection de texte. Message plus clair quand la position est momentanément indisponible.',
-    'en-US': 'Stability fixes at first launch and in the text selection menu. A clearer message when your location is temporarily unavailable.',
-    'ar-SA': 'إصلاحات للاستقرار عند التشغيل الأول وفي قائمة تحديد النص. رسالة أوضح عندما يتعذر تحديد موقعك مؤقتًا.',
+    'fr-FR': 'Améliorations de stabilité et de performances : gestion plus fiable des alarmes de prière, chargement plus rapide des hadiths et des mosquées proches, accès hors ligne amélioré (onglet Plus et accueil) et économie de batterie en arrière-plan.',
+    'en-US': 'Stability and performance improvements: more reliable prayer alarm updates, faster Hadith and nearby mosque loading, better offline access (More tab and home screen), and lower background battery usage.',
+    'ar-SA': 'تحسينات في الاستقرار والأداء: تحديث أكثر موثوقية لتنبيهات الصلاة، وتحميل أسرع للأحاديث والمساجد القريبة، وتجربة أفضل دون اتصال بالإنترنت، واستهلاك أقل للبطارية في الخلفية.',
 }
 RATING_REVIEW_NOTE = ('Rating fix: StoreKit requests a review after 3 distinct usage days and 72 hours, '
                'following 10 quiet seconds on Home (30-day interval, maximum 3 attempts). '
                'No custom prompt or satisfaction question. Apple controls display; TestFlight '
                'shows no prompt. Settings > Rate SalaTime opens App Store reviews immediately.')
-REVIEW_NOTE = ('Stability fixes; setup step usage events, no new data/permission. '
+REVIEW_NOTE = ('Stability & perf fixes (alarms, offline, timers); no new data. '
                'Reliability fix: compass, location and Nisab. '
                'Production error/hang reporting remains active; CI sends no telemetry. '
                'Rating fix: StoreKit after 3 usage days/72 hours and 10 quiet Home seconds; '
@@ -1212,9 +1212,9 @@ def main():
     mode.add_argument('--submit', action='store_true')
     mode.add_argument('--self-test', action='store_true')
     parser.add_argument('--for-upload', action='store_true')
-    parser.add_argument('--version', default='1.0.36')
-    parser.add_argument('--previous-version', default='1.0.35')
-    parser.add_argument('--build-number', default='40')
+    parser.add_argument('--version', default='1.0.37')
+    parser.add_argument('--previous-version', default='1.0.36')
+    parser.add_argument('--build-number', default='47')
     parser.add_argument('--wait-seconds', type=int, default=1200)
     parser.add_argument('--receipt', type=Path, default=Path('build/ios/app-store-submission.json'))
     args = parser.parse_args()
