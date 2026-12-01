@@ -7,9 +7,16 @@ import '../../../util/styles.dart';
 class ItemField extends StatelessWidget {
   final String fieldName;
   final TextEditingController controllerValue;
+  final ValueChanged<String>? onChanged;
+  final FormFieldValidator<String>? validator;
 
-  const ItemField(
-      {required this.fieldName, required this.controllerValue, super.key});
+  const ItemField({
+    required this.fieldName,
+    required this.controllerValue,
+    this.onChanged,
+    this.validator,
+    super.key,
+  });
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -25,7 +32,8 @@ class ItemField extends StatelessWidget {
           child: TextFormField(
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             controller: controllerValue,
-            validator: ZakatCalculatorController.validateAmount,
+            onChanged: onChanged,
+            validator: validator ?? ZakatCalculatorController.validateAmount,
             decoration: InputDecoration(
               hintText: "amount".tr,
               labelStyle: TextStyle(

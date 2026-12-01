@@ -47,6 +47,16 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
     setState(() => _loading = false);
   }
 
+  void _priceChanged() {
+    setState(_calculator.updateNisabFromPrices);
+  }
+
+  Widget _hint(BuildContext context, String text) => Text(
+        text,
+        textAlign: TextAlign.justify,
+        style: robotoMedium.copyWith(fontSize: Dimensions.FONT_SIZE_DEFAULT),
+      );
+
   @override
   void dispose() {
     _calculator.onClose();
@@ -176,21 +186,34 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
                         color: Theme.of(context).primaryColor,
                       ),
                     ),
-                    Text(
-                      "if_you_are_not_sure_how_much_your_gold_and_silver".tr,
-                      textAlign: TextAlign.justify,
-                      style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT),
-                    ),
+                    _hint(context, "zakat_gold_silver_hint".tr),
                     const SizedBox(height: 10),
                     ItemField(
-                      fieldName: "gold".tr,
+                      fieldName: "gold_grams".tr,
                       controllerValue: zakatCalculatorController.own_gold,
+                      onChanged: (_) => _priceChanged(),
                     ),
                     const SizedBox(height: 10),
                     ItemField(
-                      fieldName: "silver".tr,
+                      fieldName: "gold_price_per_gram".tr,
+                      controllerValue:
+                          zakatCalculatorController.goldPricePerGram,
+                      validator: zakatCalculatorController.validateGoldPrice,
+                      onChanged: (_) => _priceChanged(),
+                    ),
+                    const SizedBox(height: 10),
+                    ItemField(
+                      fieldName: "silver_grams".tr,
                       controllerValue: zakatCalculatorController.own_silver,
+                      onChanged: (_) => _priceChanged(),
+                    ),
+                    const SizedBox(height: 10),
+                    ItemField(
+                      fieldName: "silver_price_per_gram".tr,
+                      controllerValue:
+                          zakatCalculatorController.silverPricePerGram,
+                      validator: zakatCalculatorController.validateSilverPrice,
+                      onChanged: (_) => _priceChanged(),
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -200,12 +223,7 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
                         color: Theme.of(context).primaryColor,
                       ),
                     ),
-                    Text(
-                      "if_you_own_stocks_and_shares_zakat_is_due_on_them".tr,
-                      textAlign: TextAlign.justify,
-                      style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT),
-                    ),
+                    _hint(context, "zakat_shares_hint".tr),
                     const SizedBox(height: 10),
                     ItemField(
                       fieldName:
@@ -228,41 +246,11 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
                         color: Theme.of(context).primaryColor,
                       ),
                     ),
-                    Text(
-                      "if_you_have_a_defined_contribution_pension_scheme".tr,
-                      textAlign: TextAlign.justify,
-                      style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT),
-                    ),
+                    _hint(context, "zakat_pension_hint".tr),
                     const SizedBox(height: 10),
                     ItemField(
                       fieldName: "amount_of_pension".tr,
                       controllerValue: zakatCalculatorController.own_pension,
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      "my_ISAs_junior_ISAs_and_child_trust_funds".tr,
-                      textAlign: TextAlign.justify,
-                      style: robotoMedium.copyWith(
-                        fontSize: Dimensions.FONT_SIZE_LARGE,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    Text(
-                      "zakat_is_payable_on_ISAs_and_Child_Trust_Funds".tr,
-                      textAlign: TextAlign.justify,
-                      style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT),
-                    ),
-                    const SizedBox(height: 10),
-                    ItemField(
-                      fieldName: "stocks_and_shares_ISA_CTF".tr,
-                      controllerValue: zakatCalculatorController.own_stocks,
-                    ),
-                    const SizedBox(height: 10),
-                    ItemField(
-                      fieldName: "cash_ISA".tr,
-                      controllerValue: zakatCalculatorController.own_cash_isa,
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -273,13 +261,7 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
                         color: Theme.of(context).primaryColor,
                       ),
                     ),
-                    Text(
-                      "enter_the_value_of_any_cryptocurrencies_you_own_in_pounds"
-                          .tr,
-                      textAlign: TextAlign.justify,
-                      style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT),
-                    ),
+                    _hint(context, "zakat_crypto_hint".tr),
                     const SizedBox(height: 10),
                     ItemField(
                       fieldName: "cryptocurrency_value".tr,
@@ -295,12 +277,7 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
                         color: Theme.of(context).primaryColor,
                       ),
                     ),
-                    Text(
-                      "business_assets_include_cash".tr,
-                      textAlign: TextAlign.justify,
-                      style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT),
-                    ),
+                    _hint(context, "zakat_business_hint".tr),
                     const SizedBox(height: 10),
                     ItemField(
                       fieldName: "business_cash".tr,
@@ -333,12 +310,7 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
                       ),
                     ),
                     const Divider(),
-                    Text(
-                      "for_long_term_debts".tr,
-                      textAlign: TextAlign.justify,
-                      style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT),
-                    ),
+                    _hint(context, "zakat_debts_hint".tr),
                     const SizedBox(height: 10),
                     ItemField(
                       fieldName: "mortgage".tr,
@@ -408,6 +380,34 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
                       ],
                     ),
                     const SizedBox(height: 10),
+                    Text(
+                      "zakat_nisab_basis".tr,
+                      style: robotoMedium.copyWith(
+                        fontSize: Dimensions.FONT_SIZE_LARGE,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SegmentedButton<NisabBasis>(
+                      segments: [
+                        ButtonSegment(
+                          value: NisabBasis.silver,
+                          label: Text("zakat_nisab_silver".tr),
+                        ),
+                        ButtonSegment(
+                          value: NisabBasis.gold,
+                          label: Text("zakat_nisab_gold".tr),
+                        ),
+                      ],
+                      selected: {zakatCalculatorController.nisabBasis},
+                      onSelectionChanged: (selection) {
+                        setState(() => zakatCalculatorController
+                            .setNisabBasis(selection.first));
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                    _hint(context, "zakat_nisab_basis_note".tr),
+                    const SizedBox(height: 10),
                     IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -422,7 +422,8 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: ResultField(
-                              readOnly: zakatCalculatorController.hasConfiguredNisab,
+                              readOnly: zakatCalculatorController.hasConfiguredNisab ||
+                                  zakatCalculatorController.hasPriceBasedNisab,
                               labelText: [
                                 'todays_nisab'.tr,
                                 zakatCalculatorController.currencySymbol,
@@ -470,6 +471,8 @@ class _ZakatCalculatorState extends State<ZakatCalculator> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 10),
+                    _hint(context, "zakat_hawl_note".tr),
                     const SizedBox(height: 15),
 
                     CustomButton(

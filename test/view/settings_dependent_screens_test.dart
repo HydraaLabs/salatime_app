@@ -147,6 +147,52 @@ void main() {
     expect(calculator.getTotalOwn(), isFalse);
   });
 
+  test('gold and silver are entered in grams and converted with their price', () {
+    final calculator = ZakatCalculatorController();
+    addTearDown(calculator.onClose);
+    calculator.own_gold.text = '100';
+    expect(calculator.getTotalOwn(), isFalse, reason: 'grams need a price');
+    expect(calculator.validateGoldPrice(''), isNotNull);
+    calculator.goldPricePerGram.text = '80';
+    calculator.own_silver.text = '1000';
+    calculator.silverPricePerGram.text = '0,9';
+    calculator.own_cash.text = '500';
+    expect(calculator.validateGoldPrice('80'), isNull);
+    expect(calculator.getTotalOwn(), isTrue);
+    expect(calculator.ownResult, 100 * 80 + 1000 * 0.9 + 500);
+  });
+
+  test('Nisab follows 595 g of silver by default, or 85 g of gold', () {
+    final calculator = ZakatCalculatorController(
+      settings: Data(zakatNisab: 100),
+    );
+    addTearDown(calculator.onClose);
+    expect(calculator.nisabBasis, NisabBasis.silver);
+    expect(calculator.totalNisab.text, '100.0');
+    calculator.silverPricePerGram.text = '1';
+    calculator.goldPricePerGram.text = '80';
+    calculator.updateNisabFromPrices();
+    expect(calculator.hasPriceBasedNisab, isTrue);
+    expect(calculator.totalNisab.text, '595.0');
+    calculator.setNisabBasis(NisabBasis.gold);
+    expect(calculator.totalNisab.text, '6800.0');
+
+    calculator.own_cash.text = '1000';
+    calculator.getTotalOwn();
+    calculator.getTotalOwe();
+    calculator.getEqual();
+    expect(calculator.getZakat(), isTrue);
+    expect(calculator.total_zakat, 0, reason: 'below the gold Nisab');
+    calculator.setNisabBasis(NisabBasis.silver);
+    expect(calculator.getZakat(), isTrue);
+    expect(calculator.total_zakat, 25);
+
+    calculator.silverPricePerGram.clear();
+    calculator.updateNisabFromPrices();
+    expect(calculator.hasPriceBasedNisab, isFalse);
+    expect(calculator.totalNisab.text, '100.0');
+  });
+
   test(
     'settings omit invalid Nisab, preserve manual entries and avoid null currency',
     () {

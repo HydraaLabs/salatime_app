@@ -814,5 +814,21 @@
   "app_update_restart": "Mulakan semula",
   "nearby_mosque_unnamed": "Masjid",
   "nearby_mosques_saved_results": "Perkhidmatan peta sedang sibuk: memaparkan masjid yang disimpan untuk kawasan ini.",
-  "nearby_mosques_unavailable": "Carian masjid tidak tersedia buat sementara waktu. Sila cuba lagi dalam beberapa minit."
+  "nearby_mosques_unavailable": "Carian masjid tidak tersedia buat sementara waktu. Sila cuba lagi dalam beberapa minit.",
+  "zakat_gold_silver_hint": "Masukkan berat dalam gram dan harga segram hari ini (1 tola = 11.66 g). Barang kemas yang dipakai: wajib zakat menurut mazhab Hanafi, tetapi tidak menurut majoriti (Maliki, Syafie, Hanbali). Masukkan jika anda mengikut pandangan Hanafi.",
+  "gold_grams": "Emas (gram)",
+  "gold_price_per_gram": "Harga emas segram",
+  "silver_grams": "Perak (gram)",
+  "silver_price_per_gram": "Harga perak segram",
+  "zakat_enter_metal_price": "Masukkan harga segram",
+  "zakat_nisab_basis": "Nisab berdasarkan",
+  "zakat_nisab_silver": "Perak (595 g)",
+  "zakat_nisab_gold": "Emas (85 g)",
+  "zakat_nisab_basis_note": "Nisab ialah nilai 595 g perak atau 85 g emas. Perak memberi had yang lebih rendah (pandangan Hanafi, lebih bermanfaat kepada fakir miskin); ramai ulama semasa menggunakan emas. Masukkan harga segram logam yang dipilih di atas, atau ikut mazhab anda atau ulama yang anda percayai.",
+  "zakat_shares_hint": "Saham yang dibeli untuk dijual semula: masukkan nilai pasaran penuh. Saham yang disimpan sebagai pelaburan jangka panjang: sebahagian ulama mewajibkan zakat atas nilai penuh, sebahagian lagi hanya atas aset syarikat yang wajib zakat (selalunya dianggarkan 25-30% daripada nilai). Masukkan jumlah mengikut pandangan yang anda ikuti.",
+  "zakat_pension_hint": "Masukkan hanya jumlah yang boleh anda keluarkan sekarang. Kebanyakan ulama semasa tidak mewajibkan zakat atas simpanan persaraan yang tidak boleh diakses.",
+  "zakat_crypto_hint": "Masukkan nilai semasa, dalam mata wang anda, bagi kripto yang anda miliki untuk simpanan, pelaburan atau perniagaan.",
+  "zakat_business_hint": "Aset perniagaan termasuk tunai, penghutang dan stok untuk dijual, dinilai pada harga jualannya hari ini. Masukkan hartanah yang dibeli hanya untuk dijual semula, pada nilai semasanya.",
+  "zakat_debts_hint": "Masukkan hanya hutang dan bil yang perlu dibayar sekarang atau tertunggak, bukan keseluruhan baki pinjaman. Ulama berbeza pendapat: mazhab Syafie tidak menolak hutang; jika anda mengikutinya, biarkan bahagian ini kosong.",
+  "zakat_hawl_note": "Zakat hanya wajib jika harta anda kekal mencapai nisab selama setahun qamari penuh (haul, kira-kira 354 hari). Kira setiap tahun pada tarikh hijrah yang sama."
 }
