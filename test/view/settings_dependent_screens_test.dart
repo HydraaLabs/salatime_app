@@ -9,7 +9,6 @@ import 'package:salatime/controller/zakat_calculator_controller.dart';
 import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/mosque_settings_model.dart';
 import 'package:salatime/data/repository/quran_setting_repo.dart';
-import 'package:salatime/view/screens/haram_ingredients_food/haram_food_detaile_info.dart';
 import 'package:salatime/view/screens/zakat/zakat_calculator.dart';
 import 'package:salatime/view/screens/zakat/zakat_detaile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -115,11 +114,11 @@ void main() {
       expect(settings.isMosqueSettingsLoading.value, isFalse);
       expect(settings.mosqueSettingsLoadFailed, isTrue);
       repository.respond = () async =>
-          response({'haram_description': 'Loaded'});
+          response({'zakat_description': 'Loaded'});
       await settings.fetchMosqueSettingsData();
       expect(repository.requests, 2);
       expect(settings.mosqueSettingsLoadFailed, isFalse);
-      expect(settings.mosqueSettingsApiData?.data?.haramDescription, 'Loaded');
+      expect(settings.mosqueSettingsApiData?.data?.zakatDescription, 'Loaded');
     },
   );
 
@@ -282,10 +281,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final screen in ['haram', 'zakat']) {
-    Widget descriptionScreen() => screen == 'haram'
-        ? const HaramFoodDetaileInfoScreen(appBackButton: false)
-        : const ZakatDetaile(appBackButton: false);
+  for (final screen in ['zakat']) {
+    Widget descriptionScreen() => const ZakatDetaile(appBackButton: false);
     testWidgets(
       '$screen description waits and survives a rebuild without another fetch',
       (tester) async {
@@ -304,15 +301,12 @@ void main() {
         expect(repository.requests, 1);
         pending.complete(
           response({
-            'haram_description': 'Haram explanation',
             'zakat_description': 'Zakat explanation',
           }),
         );
         await tester.pumpAndSettle();
         expect(
-          find.text(
-            screen == 'haram' ? 'Haram explanation' : 'Zakat explanation',
-          ),
+          find.text('Zakat explanation'),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);
@@ -327,13 +321,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Unable to load settings'), findsOneWidget);
         repository.respond = () async =>
-            response({'haram_description': '', 'zakat_description': null});
+            response({'zakat_description': null});
         await tester.tap(find.text('Retry'));
         await tester.pumpAndSettle();
         expect(find.text('No information available'), findsOneWidget);
         expect(find.text('null'), findsNothing);
         repository.respond = () async => response({
-          'haram_description': 'Available now',
           'zakat_description': 'Available now',
         });
         await tester.tap(find.text('Retry'));
@@ -386,10 +379,10 @@ void main() {
       repository.respond = () => pending.future;
       await show(
         tester,
-        const HaramFoodDetaileInfoScreen(appBackButton: false),
+        const ZakatDetaile(appBackButton: false),
       );
       await tester.pumpWidget(const SizedBox());
-      pending.complete(response({'haram_description': 'Late result'}));
+      pending.complete(response({'zakat_description': 'Late result'}));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },

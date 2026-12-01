@@ -8,10 +8,6 @@ class QuranSettingsRepo {
   final SharedPreferences sharedPreferences;
   QuranSettingsRepo({required this.sharedPreferences, required this.apiClient});
 
-  Future<Response> getHaramFoodRepo() async {
-    return await apiClient.getData(AppConstants.HARAM_FOOD_LIST);
-  }
-
   Future<Response> getTranslatorRepo() async {
     return await apiClient.getData(AppConstants.TRANSLATOR);
   }

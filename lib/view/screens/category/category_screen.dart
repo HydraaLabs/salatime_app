@@ -155,15 +155,6 @@ class CategoryScreen extends StatelessWidget {
                                 itemName: "zakat_calculator".tr,
                                 itemImage: Images.Icon_Zakat,
                               ),
-
-                              // haram  item ===>
-                              ListViewItemWidget(
-                                onPressed: () {
-                                  Get.toNamed(RouteHelper.haramIngredientsFood);
-                                },
-                                itemName: "haram_codes".tr,
-                                itemImage: Images.Icon_Haram,
-                              ),
                               // more  item ===>
                               ListViewItemWidget(
                                 onPressed: () {
@@ -266,15 +257,6 @@ class CategoryScreen extends StatelessWidget {
                               },
                               itemName: "zakat_calculator".tr,
                               itemImage: Images.Icon_Zakat,
-                            ),
-
-                            // haram  item ===>
-                            GridViewItemWidget(
-                              onPressed: () {
-                                Get.toNamed(RouteHelper.haramIngredientsFood);
-                              },
-                              itemName: "haram_codes".tr,
-                              itemImage: Images.Icon_Haram,
                             ),
 
                             // Settings  ===>

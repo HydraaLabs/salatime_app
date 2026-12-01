@@ -13,8 +13,6 @@ import 'package:salatime/view/screens/hadith/all_hadith_screen.dart';
 import 'package:salatime/view/screens/hadith/hadis_book_name_screen.dart';
 import 'package:salatime/view/screens/hadith/hadith_chapters_screen.dart';
 import 'package:salatime/view/screens/hadith/hadith_details_screen.dart';
-import 'package:salatime/view/screens/haram_ingredients_food/haram_food_detaile_info.dart';
-import 'package:salatime/view/screens/haram_ingredients_food/haram_ingredients_food.dart';
 import 'package:salatime/view/screens/home/home_screen.dart';
 import 'package:salatime/view/screens/location/background_location_screen.dart';
 import 'package:salatime/view/screens/nearby_mosque/nearby_mosque_screen.dart';
@@ -46,8 +44,6 @@ class RouteHelper {
   static String allHadith = "/allHadith";
   static String hadithDetails = "/hadithDetails";
   static String hadithBookName = "/hadithBookName";
-  static String haramIngredientsFood = "/haramIngredientsFood";
-  static String haramFoodDetaile = "/haramFoodDetaile";
   static String zakatCalculator = "/zakatCalculator";
   static String zakatDetaile = "/zakatDetaile";
   static String suraList = "/suraList";
@@ -73,8 +69,6 @@ class RouteHelper {
   static String getAllHadithRoute() => allHadith;
   static String getHadithDetailsRoute() => hadithDetails;
   static String getHadithBookNameRoute() => hadithBookName;
-  static String getHaramIngredientsFoodPageRoute() => haramIngredientsFood;
-  static String getHaramFoodDetailepageRoute() => haramFoodDetaile;
   static String getZakatCalculatorPageRoute() => zakatCalculator;
   static String getZakatDetailePageRoute() => zakatDetaile;
   static String getSuraListPageRoute() => suraList;
@@ -169,16 +163,6 @@ class RouteHelper {
     GetPage(
       name: hadithBookName,
       page: () => HadisBookNameScreen(appBackButton: true),
-      transition: Transition.cupertinoDialog,
-    ),
-    GetPage(
-      name: haramIngredientsFood,
-      page: () => const HaramIngredientsFood(appBackButton: true),
-      transition: Transition.cupertinoDialog,
-    ),
-    GetPage(
-      name: haramFoodDetaile,
-      page: () => const HaramFoodDetaileInfoScreen(appBackButton: true),
       transition: Transition.cupertinoDialog,
     ),
     GetPage(
