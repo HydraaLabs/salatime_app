@@ -9,6 +9,7 @@ import 'package:salatime/controller/zakat_calculator_controller.dart';
 import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/mosque_settings_model.dart';
 import 'package:salatime/data/repository/quran_setting_repo.dart';
+import 'package:salatime/view/screens/zakat/item_field.dart';
 import 'package:salatime/view/screens/zakat/zakat_calculator.dart';
 import 'package:salatime/view/screens/zakat/zakat_detaile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,7 +49,7 @@ class _Strings extends Translations {
     'en': {
       'todays_nisab': 'Nisab',
       'click_for_result': 'Calculate',
-      'enter_your_Current_Nisab': 'Enter a positive Nisab',
+      'zakat_status_needs_nisab': 'Enter a positive Nisab',
       'enter_amount': 'Enter an amount',
       'amount': 'Amount',
       'please_try_again': 'Unable to load settings',
@@ -87,17 +88,22 @@ void main() {
   Response response(Map<String, dynamic>? data) =>
       Response(statusCode: 200, body: {'status': true, 'data': data});
 
-  Finder nisabField() => find.byWidgetPredicate(
-    (widget) =>
-        widget is TextField &&
-        (widget.decoration?.labelText ?? '').startsWith('Nisab'),
+  Finder nisabField() => find.descendant(
+    of: find.byKey(ZakatCalculator.nisabKey),
+    matching: find.byType(TextField),
   );
 
-  Future<void> calculate(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('Calculate'));
-    await tester.tap(find.text('Calculate'));
-    await tester.pumpAndSettle();
-  }
+  Finder resultField() => find.byKey(ZakatCalculator.resultKey);
+
+  Finder cashField() => find.descendant(
+    of: find.byWidgetPredicate(
+      (widget) => widget is ItemField && widget.fieldName == 'cash_in_hand',
+    ),
+    matching: find.byType(TextField),
+  );
+
+  // The calculator updates on every change; there is no button to press.
+  Future<void> calculate(WidgetTester tester) => tester.pumpAndSettle();
 
   test(
     'concurrent settings requests share a fetch and failures can retry',
@@ -160,6 +166,29 @@ void main() {
     expect(calculator.validateGoldPrice('80'), isNull);
     expect(calculator.getTotalOwn(), isTrue);
     expect(calculator.ownResult, 100 * 80 + 1000 * 0.9 + 500);
+  });
+
+  test('gold carats, value entry and status follow the majority rules', () {
+    final calculator = ZakatCalculatorController();
+    addTearDown(calculator.onClose);
+    calculator.goldPricePerGram.text = '96';
+    calculator.silverPricePerGram.text = '1';
+    calculator.updateNisabFromPrices();
+    calculator.own_gold_22.text = '24';
+    calculator.own_gold_18.text = '8';
+    expect(calculator.goldTotal, 24 * 96 * 22 / 24 + 8 * 96 * 18 / 24);
+    expect(calculator.recalculate(), ZakatStatus.due);
+    expect(calculator.equalResult, 2688);
+    expect(calculator.total_zakat, 67.2);
+
+    calculator.goldEntry = MetalEntry.value;
+    calculator.own_gold_value.text = '100';
+    expect(calculator.recalculate(), ZakatStatus.belowNisab);
+    expect(calculator.total_zakat, 0);
+
+    calculator.owe_credit_card.text = 'abc';
+    expect(calculator.recalculate(), ZakatStatus.invalidInput);
+    expect(calculator.totalZakat.text, isEmpty);
   });
 
   test('Nisab follows 595 g of silver by default, or 85 g of gold', () {
@@ -269,15 +298,10 @@ void main() {
       final field = tester.widget<TextField>(nisabField());
       expect(field.readOnly, isTrue);
       expect(field.controller?.text, '1000.0');
-      final cash = find
-          .byWidgetPredicate(
-            (widget) =>
-                widget is TextField && widget.decoration?.hintText == 'Amount',
-          )
-          .first;
+      final cash = cashField();
       await tester.enterText(cash, '10000');
       await calculate(tester);
-      final result = tester.widget<TextField>(find.byType(TextField).last);
+      final result = tester.widget<TextField>(resultField());
       expect(result.controller?.text, '€ 250.0');
       expect(repository.requests, 1);
       expect(tester.takeException(), isNull);
@@ -296,16 +320,11 @@ void main() {
       expect(find.text('Unable to load settings'), findsOneWidget);
       await calculate(tester);
       expect(find.text('Enter a positive Nisab'), findsOneWidget);
-      final result = tester.widget<TextField>(find.byType(TextField).last);
+      final result = tester.widget<TextField>(resultField());
       expect(result.controller?.text, isEmpty);
       await tester.ensureVisible(nisabField());
       await tester.enterText(nisabField(), '1000');
-      final cash = find
-          .byWidgetPredicate(
-            (widget) =>
-                widget is TextField && widget.decoration?.hintText == 'Amount',
-          )
-          .first;
+      final cash = cashField();
       await tester.ensureVisible(cash);
       await tester.enterText(cash, '5000');
       await calculate(tester);
@@ -315,6 +334,8 @@ void main() {
   );
 
   testWidgets('empty settings leave a manual, empty Nisab', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     repository.respond = () async => response(null);
     await show(tester, const ZakatCalculator(appBackButton: false));
     await tester.pumpAndSettle();
