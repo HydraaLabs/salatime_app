@@ -29,7 +29,6 @@ class Data {
   String? googleMapKey;
   dynamic zakatNisab;
   String? zakatDescription;
-  String? haramDescription;
   bool? automaticPayerTime;
   bool? ramadanSchedule;
   String? currencySymbol;
@@ -44,7 +43,6 @@ class Data {
     this.googleMapKey,
     this.zakatNisab,
     this.zakatDescription,
-    this.haramDescription,
     this.automaticPayerTime,
     this.ramadanSchedule,
     this.currencySymbol,
@@ -60,7 +58,6 @@ class Data {
     googleMapKey = json['google_map_key'];
     zakatNisab = json['zakat_nisab'];
     zakatDescription = json['zakat_description'];
-    haramDescription = json['haram_description'];
     automaticPayerTime = json['automatic_payer_time'];
     ramadanSchedule = json['ramadan_schedule'];
     currencySymbol = json['currency_symbol'];
@@ -77,7 +74,6 @@ class Data {
     data['google_map_key'] = googleMapKey;
     data['zakat_nisab'] = zakatNisab;
     data['zakat_description'] = zakatDescription;
-    data['haram_description'] = haramDescription;
     data['automatic_payer_time'] = automaticPayerTime;
     data['ramadan_schedule'] = ramadanSchedule;
     data['currency_symbol'] = currencySymbol;

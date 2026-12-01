@@ -34,7 +34,6 @@ class AppConstants {
   static const String DIKIR_DETAILES = "/api/dhikr-details/";
   static const String SIFAT_NAME_LIST = "/api/sifat-name-list";
   static const String SIFAT_NAME_DETAILES = "/api/sifat-name-details/";
-  static const String HARAM_FOOD_LIST = "/api/haram-code-list";
   static const String TODAYS_PRAYER_TIME = "/api/today-prayer-time";
   static const String PRAYER_TIME_CALENDAR = "/api/prayer-time-calendar";
   static const String MOSQUE_SETTINGS = "/api/settings";

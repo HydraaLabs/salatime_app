@@ -21,8 +21,6 @@ class AnalyticsScreenCatalog {
     '/allHadith': 'hadith_list',
     '/hadithDetails': 'hadith_detail',
     '/hadithBookName': 'hadith_books',
-    '/haramIngredientsFood': 'food_ingredients',
-    '/haramFoodDetaile': 'food_ingredient_detail',
     '/zakatCalculator': 'zakat_calculator',
     '/zakatDetaile': 'zakat_detail',
     '/suraList': 'quran_surahs',

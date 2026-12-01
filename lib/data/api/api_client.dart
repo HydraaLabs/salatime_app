@@ -38,7 +38,6 @@ class ApiClient extends GetxService {
     '/api/dhikr-details/',
     '/api/sifat-name-list',
     '/api/sifat-name-details/',
-    '/api/haram-code-list',
     '/api/get-cities',
     '/api/reciters',
     '/api/reciter-sura/',

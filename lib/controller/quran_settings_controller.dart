@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:salatime/data/model/response/haram_food_list_model.dart';
 import 'package:salatime/data/model/response/mosque_settings_model.dart';
 import 'package:salatime/data/model/response/translator_model.dart';
 import 'package:flutter/foundation.dart';
@@ -176,30 +175,6 @@ class SettingsController extends GetxController implements GetxService {
       rethrow;
     } finally {
       isTranslateLoading(false);
-      update();
-    }
-  }
-
-  // local variable
-  RxBool isDuaListLoading = false.obs;
-  HaramFoodListModel? haramFoodListApiData;
-
-  // get dua list form here
-  Future<void> fetchHaramFoodListData({String? translatorId}) async {
-    try {
-      isDuaListLoading(true);
-
-      final response = await quranSettingRepo.getHaramFoodRepo();
-
-      if (response.statusCode == 200) {
-        haramFoodListApiData = HaramFoodListModel.fromJson(response.body);
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print("Error fetching data: $e");
-      }
-    } finally {
-      isDuaListLoading(false);
       update();
     }
   }
