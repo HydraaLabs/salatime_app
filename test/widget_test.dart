@@ -25,6 +25,7 @@ import 'package:salatime/view/screens/home/modern/widget/modern_daily_hadith_car
 import 'package:salatime/view/screens/home/modern/widget/modern_next_prayer_card.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_prayer_dashboard.dart';
 import 'package:salatime/view/screens/onboarding/first_launch_setup_screen.dart';
+import 'package:salatime/view/screens/islamic_calendar/islamic_calendar_screen.dart';
 import 'package:salatime/view/screens/notification/widgets/salat_waqt_repository.dart';
 
 void main() {
@@ -1005,6 +1006,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(apiClient.callCount, 1);
     expect(find.text('05:30'), findsOneWidget);
+
+    // Tapping the date opens the Hijri calendar on the day shown.
+    await tester.tap(find.byKey(const ValueKey('prayer_date_open_calendar')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final calendar = tester.widget<IslamicCalendarScreen>(
+      find.byType(IslamicCalendarScreen),
+    );
+    expect(calendar.initialDate, DateTime(2026, 9, 7));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
