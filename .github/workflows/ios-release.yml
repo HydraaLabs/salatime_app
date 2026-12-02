@@ -6,17 +6,17 @@ on:
       version:
         description: App Store version matching pubspec.yaml
         required: true
-        default: '1.0.37'
+        default: '1.0.39'
         type: string
       previous_version:
         description: Previous public App Store version used to preserve metadata
         required: true
-        default: '1.0.36'
+        default: '1.0.38'
         type: string
       build_number:
         description: Unique CFBundleVersion for this upload
         required: true
-        default: '47'
+        default: '49'
         type: string
       upload_to_testflight:
         description: Upload the validated IPA to App Store Connect
