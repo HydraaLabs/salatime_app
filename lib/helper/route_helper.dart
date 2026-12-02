@@ -21,6 +21,7 @@ import 'package:salatime/view/screens/prayer_adjustment/prayer_adjustment_screen
 import 'package:salatime/view/screens/quran/sura_detaile_screen.dart';
 import 'package:salatime/view/screens/quran/sura_list_screen.dart';
 import 'package:salatime/view/screens/settings/settings_screen.dart';
+import 'package:salatime/view/screens/islamic_calendar/islamic_calendar_screen.dart';
 import 'package:salatime/view/screens/sifat_name/sifat_name_details_screen.dart';
 import 'package:salatime/view/screens/sifat_name/sifat_name_screen.dart';
 import 'package:salatime/view/screens/zakat/zakat_calculator.dart';
@@ -45,6 +46,7 @@ class RouteHelper {
   static String hadithDetails = "/hadithDetails";
   static String hadithBookName = "/hadithBookName";
   static String zakatCalculator = "/zakatCalculator";
+  static String islamicCalendar = "/islamicCalendar";
   static String zakatDetaile = "/zakatDetaile";
   static String suraList = "/suraList";
   static String suraDetaile = "/suraDetaile";
@@ -163,6 +165,11 @@ class RouteHelper {
     GetPage(
       name: hadithBookName,
       page: () => HadisBookNameScreen(appBackButton: true),
+      transition: Transition.cupertinoDialog,
+    ),
+    GetPage(
+      name: islamicCalendar,
+      page: () => const IslamicCalendarScreen(),
       transition: Transition.cupertinoDialog,
     ),
     GetPage(

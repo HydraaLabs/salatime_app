@@ -147,6 +147,16 @@ class CategoryScreen extends StatelessWidget {
                                 itemImage: Images.Icon_Allah_99_name,
                               ),
 
+                              // hijri calendar item ===>
+                              ListViewItemWidget(
+                                onPressed: () {
+                                  Get.toNamed(RouteHelper.islamicCalendar);
+                                },
+                                itemName: "islamic_calendar_title".tr,
+                                itemImage: Images.Icon_Calender,
+                                iconHeight: 40,
+                              ),
+
                               // zakat calculator item ===>
                               ListViewItemWidget(
                                 onPressed: () {
@@ -248,6 +258,16 @@ class CategoryScreen extends StatelessWidget {
                               },
                               itemName: "allah_name".tr,
                               itemImage: Images.Icon_Allah_99_name,
+                            ),
+
+                            // hijri calendar item ===>
+                            GridViewItemWidget(
+                              onPressed: () {
+                                Get.toNamed(RouteHelper.islamicCalendar);
+                              },
+                              itemName: "islamic_calendar_title".tr,
+                              itemImage: Images.Icon_Calender,
+                              iconHeight: 40,
                             ),
 
                             // zakat calculator item ===>

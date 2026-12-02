@@ -9,6 +9,7 @@ import 'package:salatime/helper/prayer_display_phase.dart';
 import 'package:salatime/helper/translator_helper.dart';
 import 'package:salatime/theme/brand_colors.dart';
 import 'package:salatime/util/images.dart';
+import 'package:salatime/view/screens/islamic_calendar/islamic_calendar_screen.dart';
 
 class BannerWidget extends StatefulWidget {
   const BannerWidget({super.key});
@@ -203,15 +204,37 @@ class _BannerWidgetState extends State<BannerWidget>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    MaterialLocalizations.of(context).formatFullDate(now),
-                    style: const TextStyle(color: Colors.white70),
-                  ),
-                  Text(
-                    translateText(
-                      '${hijri.hDay} ${'hijri_month_${hijri.hMonth}'.tr} ${hijri.hYear}',
+                  Semantics(
+                    button: true,
+                    hint: 'islamic_calendar_title'.tr,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        key: const ValueKey('banner_date_open_calendar'),
+                        onTap: () => Get.to(
+                          () => IslamicCalendarScreen(initialDate: now),
+                          routeName: '/islamicCalendar',
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              MaterialLocalizations.of(
+                                context,
+                              ).formatFullDate(now),
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                            Text(
+                              translateText(
+                                '${hijri.hDay} ${'hijri_month_${hijri.hMonth}'.tr} ${hijri.hYear}',
+                              ),
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    style: const TextStyle(color: Colors.white70),
                   ),
                 ],
               ),

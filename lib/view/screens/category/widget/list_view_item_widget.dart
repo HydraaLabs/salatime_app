@@ -11,12 +11,13 @@ class ListViewItemWidget extends StatelessWidget {
   final String itemImage;
   final VoidCallback onPressed;
   final double? iconHeight;
-  const ListViewItemWidget(
-      {super.key,
-      required this.itemName,
-      required this.itemImage,
-      required this.onPressed,
-      this.iconHeight});
+  const ListViewItemWidget({
+    super.key,
+    required this.itemName,
+    required this.itemImage,
+    required this.onPressed,
+    this.iconHeight,
+  });
 
   @override
   Widget build(BuildContext context) {

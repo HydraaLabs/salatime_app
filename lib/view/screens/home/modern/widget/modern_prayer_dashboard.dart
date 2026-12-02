@@ -23,6 +23,7 @@ import 'package:salatime/util/dimensions.dart';
 import 'package:salatime/util/images.dart';
 import 'package:salatime/util/styles.dart';
 import 'package:salatime/view/base/custom_snackbar.dart';
+import 'package:salatime/view/screens/islamic_calendar/islamic_calendar_screen.dart';
 import 'package:salatime/view/screens/notification/widgets/salat_waqt_repository.dart';
 
 class ModernPrayerDashboard extends StatefulWidget {
@@ -559,6 +560,10 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard>
                   },
                   onPrevious: _isChangingDate ? null : () => _changeDate(-1),
                   onNext: _isChangingDate ? null : () => _changeDate(1),
+                  onOpenCalendar: () => Get.to(
+                    () => IslamicCalendarScreen(initialDate: _selectedDate),
+                    routeName: '/islamicCalendar',
+                  ),
                 ),
               ),
             ],
@@ -756,6 +761,7 @@ class _DateBar extends StatelessWidget {
   final VoidCallback onToday;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final VoidCallback onOpenCalendar;
 
   const _DateBar({
     required this.hijriDateText,
@@ -765,6 +771,7 @@ class _DateBar extends StatelessWidget {
     required this.onToday,
     required this.onPrevious,
     required this.onNext,
+    required this.onOpenCalendar,
   });
 
   @override
@@ -792,53 +799,70 @@ class _DateBar extends StatelessWidget {
             icon: const Icon(Icons.chevron_left_rounded, color: Colors.white70),
           ),
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  hijriDateText,
-                  key: const ValueKey('hijri_date_text'),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: robotoBold.copyWith(
-                    color: Colors.white,
-                    fontSize: Dimensions.FONT_SIZE_LARGE,
-                    height: 1.15,
+            child: Semantics(
+              button: true,
+              hint: 'islamic_calendar_title'.tr,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  key: const ValueKey('prayer_date_open_calendar'),
+                  onTap: onOpenCalendar,
+                  borderRadius: BorderRadius.circular(
+                    Dimensions.RADIUS_DEFAULT,
+                  ),
+                  child: SizedBox(
+                    height: 64,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          hijriDateText,
+                          key: const ValueKey('hijri_date_text'),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: robotoBold.copyWith(
+                            color: Colors.white,
+                            fontSize: Dimensions.FONT_SIZE_LARGE,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (isLoading) ...[
+                              const SizedBox(
+                                width: 10,
+                                height: 10,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1.5,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            Flexible(
+                              child: Text(
+                                gregorianDateText,
+                                key: const ValueKey('gregorian_date_text'),
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: robotoRegular.copyWith(
+                                  color: Colors.white.withOpacity(0.76),
+                                  fontSize: Dimensions.FONT_SIZE_SMALL,
+                                  height: 1.05,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (isLoading) ...[
-                      const SizedBox(
-                        width: 10,
-                        height: 10,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 1.5,
-                          color: Colors.white70,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Flexible(
-                      child: Text(
-                        gregorianDateText,
-                        key: const ValueKey('gregorian_date_text'),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: robotoRegular.copyWith(
-                          color: Colors.white.withOpacity(0.76),
-                          fontSize: Dimensions.FONT_SIZE_SMALL,
-                          height: 1.05,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
           if (!isShowingToday)

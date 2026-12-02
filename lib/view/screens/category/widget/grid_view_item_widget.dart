@@ -32,9 +32,10 @@ class GridViewItemWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(Dimensions.RADIUS_DEFAULT),
           boxShadow: [
             BoxShadow(
-                color: Get.isDarkMode ? Colors.grey[850]! : Colors.grey[200]!,
-                spreadRadius: 1,
-                blurRadius: 5)
+              color: Get.isDarkMode ? Colors.grey[850]! : Colors.grey[200]!,
+              spreadRadius: 1,
+              blurRadius: 5,
+            ),
           ],
         ),
         child: Column(
@@ -43,17 +44,23 @@ class GridViewItemWidget extends StatelessWidget {
             // item icon ==>
             SvgPicture.asset(
               itemImage,
-              color:
-                  imageBgColor == null ? Theme.of(context).primaryColor : null,
+              color: imageBgColor == null
+                  ? Theme.of(context).primaryColor
+                  : null,
               height: iconHeight ?? 50,
             ),
             const SizedBox(height: 5),
             // item name ===>
-            Text(
-              itemName,
-              textAlign: TextAlign.center,
-              style:
-                  robotoMedium.copyWith(fontSize: Dimensions.FONT_SIZE_LARGE),
+            Flexible(
+              child: Text(
+                itemName,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: robotoMedium.copyWith(
+                  fontSize: Dimensions.FONT_SIZE_LARGE,
+                ),
+              ),
             ),
           ],
         ),
