@@ -8,6 +8,7 @@ class ResultField extends StatelessWidget {
   final bool readOnly;
   final String? Function(String?)? validator;
   final Function(String?)? onSaved;
+  final ValueChanged<String>? onChanged;
 
   const ResultField({
     required this.labelText,
@@ -16,6 +17,7 @@ class ResultField extends StatelessWidget {
     required this.readOnly,
     this.validator,
     this.onSaved,
+    this.onChanged,
   });
 
   @override
@@ -26,6 +28,7 @@ class ResultField extends StatelessWidget {
       controller: controllerValue,
       validator: validator,
       onSaved: onSaved,
+      onChanged: onChanged,
       decoration: InputDecoration(
         labelText: labelText,
         labelStyle: TextStyle(
