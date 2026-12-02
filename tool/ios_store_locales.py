@@ -119,9 +119,9 @@ Privasi: {PRIVACY}""",
 
 # Release notes for these locales; keep them in step with WHATS_NEW for each release.
 NEW_LOCALE_WHATS_NEW = {
-    'tr': 'Kararlılık ve performans iyileştirmeleri: daha güvenilir namaz alarmı güncellemeleri, daha hızlı hadis ve yakındaki cami yüklemesi, geliştirilmiş çevrimdışı erişim ve arka planda daha düşük pil tüketimi.',
-    'id': 'Peningkatan stabilitas dan performa: pembaruan alarm sholat lebih andal, pemuatan hadis dan masjid terdekat lebih cepat, akses offline lebih baik, serta penggunaan baterai latar belakang lebih hemat.',
-    'ms': 'Penambahbaikan kestabilan dan prestasi: kemas kini penggera solat lebih stabil, pemuatan hadis dan masjid berdekatan lebih pantas, akses luar talian lebih baik serta penggunaan bateri latar belakang lebih jimat.',
-    'es-ES': 'Mejoras de estabilidad y rendimiento: actualizaciones más fiables de las alarmas de oración, carga más rápida de hadices y mezquitas cercanas, mejor acceso sin conexión y menor consumo de batería en segundo plano.',
-    'es-MX': 'Mejoras de estabilidad y rendimiento: actualizaciones más fiables de las alarmas de oración, carga más rápida de hadices y mezquitas cercanas, mejor acceso sin conexión y menor consumo de batería en segundo plano.',
+    'tr': 'Yeni zekât hesaplayıcı: tek ekran, anlık toplam, altın veya gümüşe göre nisap, ayara göre gram altın ve havl hatırlatması. Ana sayfadaki tarihten açılan, ülkeye göre ayarlanabilen yeni aylık hicri takvim.',
+    'id': 'Kalkulator zakat baru: satu layar, total langsung, nisab berdasarkan emas atau perak, emas dalam gram per karat, dan pengingat haul. Kalender hijriah bulanan baru dari tanggal di beranda, dengan penyesuaian per negara.',
+    'ms': 'Kalkulator zakat baharu: satu skrin, jumlah serta-merta, nisab berdasarkan emas atau perak, emas dalam gram mengikut karat dan peringatan haul. Kalendar hijrah bulanan baharu dari tarikh di laman utama, dengan pelarasan mengikut negara.',
+    'es-ES': 'Nueva calculadora de zakat: una sola pantalla, total en directo, nisab según el oro o la plata, oro en gramos por quilate y recordatorio del hawl. Nuevo calendario hégira mensual desde la fecha de inicio, con ajuste por país.',
+    'es-MX': 'Nueva calculadora de zakat: una sola pantalla, total en directo, nisab según el oro o la plata, oro en gramos por quilate y recordatorio del hawl. Nuevo calendario hégira mensual desde la fecha de inicio, con ajuste por país.',
 }
