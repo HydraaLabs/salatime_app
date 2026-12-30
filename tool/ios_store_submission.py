@@ -44,15 +44,15 @@ KEYWORDS = {
     'ar-SA': 'صلاة,مواقيت,أذان,قبلة,زكاة,هجري,أذكار,دعاء,مساجد,رمضان',
 }
 WHATS_NEW = {
-    'fr-FR': 'Nouveau calculateur de zakat : un seul écran, total en direct, nisab sur l\'or ou l\'argent, or en grammes par carat et rappel du hawl. Nouveau calendrier hégirien par mois, accessible depuis l\'accueil, avec ajustement selon le pays.',
-    'en-US': 'New Zakat calculator: one screen, live total, nisab based on gold or silver, gold in grams by carat and a hawl reminder. New monthly Hijri calendar, opened from the home date, with an adjustment by country.',
-    'ar-SA': 'حاسبة زكاة جديدة: شاشة واحدة، مجموع فوري، نصاب بالذهب أو الفضة، الذهب بالغرام حسب العيار وتذكير بالحول. تقويم هجري شهري جديد من تاريخ الصفحة الرئيسية، مع تعديل حسب البلد.',
+    'fr-FR': 'Nouveau dans le menu Plus : un accès direct à HadithShare, notre application de hadiths authentiques à partager en belles cartes.',
+    'en-US': 'New in the More menu: a direct link to HadithShare, our app of authentic hadiths to share as beautiful cards.',
+    'ar-SA': 'جديد في قائمة المزيد: رابط مباشر إلى HadithShare، تطبيقنا للأحاديث الصحيحة في بطاقات جميلة للمشاركة.',
 }
 RATING_REVIEW_NOTE = ('Rating fix: StoreKit requests a review after 3 distinct usage days and 72 hours, '
                'following 10 quiet seconds on Home (30-day interval, maximum 3 attempts). '
                'No custom prompt or satisfaction question. Apple controls display; TestFlight '
                'shows no prompt. Settings > Rate SalaTime opens App Store reviews immediately.')
-REVIEW_NOTE = ('Zakat calculator redesigned and new Hijri calendar screen; no new data or permission. '
+REVIEW_NOTE = ('More menu links to HadithShare, our other app (App Store); no new data or permission. '
                'Reliability fix: compass, location and Nisab. '
                'Production error/hang reporting remains active; CI sends no telemetry. '
                'Rating fix: StoreKit after 3 usage days/72 hours and 10 quiet Home seconds; '

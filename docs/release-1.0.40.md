@@ -10,6 +10,8 @@ Android : `1.0.40+50`. iOS : `1.0.40 (50)`.
 
 ## Publication
 
-- iOS : `ios-release.yml` avec 1.0.40 / 1.0.39 / 50, TestFlight seulement.
-- Avant l'envoi à l'App Review : mettre à jour les notes de version
-  (`WHATS_NEW`, `NEW_LOCALE_WHATS_NEW`, `REVIEW_NOTE`), encore celles de la 1.0.39.
+- Base : 1.0.39 (49).
+- iOS : build 50 envoyé sur TestFlight, puis `ios-release.yml` avec
+  1.0.40 / 1.0.39 / 50, `submit_to_app_store` et `resume_submission`.
+- Android : `flutter build appbundle --release`, `verify_aab.py`,
+  `publish_play.py preflight|publish|verify`.
