@@ -19,6 +19,7 @@ class Images {
   static const String Icon_Fajr = '${image_path}Icon_Fajr.svg';
   static const String Icon_Imsak = '${image_path}imsak.svg';
   static const String Icon_Hadith = '${image_path}Icon_Hadith.svg';
+  static const String Icon_HadithShare = '${image_path}Icon_HadithShare.svg';
   static const String Icon_Home = '${image_path}Icon_home.svg';
   static const String Icon_Isha = '${image_path}Icon_Isha.svg';
   static const String Icon_Location = '${image_path}Icon_Location.svg';

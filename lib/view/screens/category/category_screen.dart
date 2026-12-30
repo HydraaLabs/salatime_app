@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:salatime/controller/category_controller.dart';
+import 'package:salatime/helper/hadithshare_link.dart';
 import 'package:salatime/helper/route_helper.dart';
 import 'package:salatime/util/images.dart';
 import 'package:salatime/view/base/custom_app_bar.dart';
+import 'package:salatime/view/base/custom_snackbar.dart';
 import 'package:salatime/view/screens/category/widget/grid_view_item_widget.dart';
 import 'package:salatime/view/screens/category/widget/list_view_item_widget.dart';
 
@@ -19,6 +21,12 @@ class CategoryScreen extends StatelessWidget {
   final CategoryListController categoryListController = Get.put(
     CategoryListController(),
   );
+
+  Future<void> _openHadithShare() async {
+    if (!await HadithShareLink.open()) {
+      showCustomSnackBar('review_store_unavailable'.tr, isError: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +146,13 @@ class CategoryScreen extends StatelessWidget {
                                 itemImage: Images.Icon_Hadith,
                               ),
 
+                              // HadithShare app (Google Play or App Store) ===>
+                              ListViewItemWidget(
+                                onPressed: _openHadithShare,
+                                itemName: HadithShareLink.name,
+                                itemImage: Images.Icon_HadithShare,
+                              ),
+
                               // allah name item ===>
                               ListViewItemWidget(
                                 onPressed: () {
@@ -249,6 +264,13 @@ class CategoryScreen extends StatelessWidget {
                               },
                               itemName: "hadith".tr,
                               itemImage: Images.Icon_Hadith,
+                            ),
+
+                            // HadithShare app (Google Play or App Store) ===>
+                            GridViewItemWidget(
+                              onPressed: _openHadithShare,
+                              itemName: HadithShareLink.name,
+                              itemImage: Images.Icon_HadithShare,
                             ),
 
                             // allah name  item ===>

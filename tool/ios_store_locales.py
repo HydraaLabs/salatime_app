@@ -119,9 +119,9 @@ Privasi: {PRIVACY}""",
 
 # Release notes for these locales; keep them in step with WHATS_NEW for each release.
 NEW_LOCALE_WHATS_NEW = {
-    'tr': 'Yeni zekât hesaplayıcı: tek ekran, anlık toplam, altın veya gümüşe göre nisap, ayara göre gram altın ve havl hatırlatması. Ana sayfadaki tarihten açılan, ülkeye göre ayarlanabilen yeni aylık hicri takvim.',
-    'id': 'Kalkulator zakat baru: satu layar, total langsung, nisab berdasarkan emas atau perak, emas dalam gram per karat, dan pengingat haul. Kalender hijriah bulanan baru dari tanggal di beranda, dengan penyesuaian per negara.',
-    'ms': 'Kalkulator zakat baharu: satu skrin, jumlah serta-merta, nisab berdasarkan emas atau perak, emas dalam gram mengikut karat dan peringatan haul. Kalendar hijrah bulanan baharu dari tarikh di laman utama, dengan pelarasan mengikut negara.',
-    'es-ES': 'Nueva calculadora de zakat: una sola pantalla, total en directo, nisab según el oro o la plata, oro en gramos por quilate y recordatorio del hawl. Nuevo calendario hégira mensual desde la fecha de inicio, con ajuste por país.',
-    'es-MX': 'Nueva calculadora de zakat: una sola pantalla, total en directo, nisab según el oro o la plata, oro en gramos por quilate y recordatorio del hawl. Nuevo calendario hégira mensual desde la fecha de inicio, con ajuste por país.',
+    'tr': 'Daha Fazla menüsünde yeni: paylaşmak için güzel kartlarda sahih hadisler sunan uygulamamız HadithShare’e doğrudan bağlantı.',
+    'id': 'Baru di menu Lainnya: tautan langsung ke HadithShare, aplikasi kami berisi hadis sahih dalam kartu indah untuk dibagikan.',
+    'ms': 'Baharu dalam menu Lagi: pautan terus ke HadithShare, aplikasi kami yang memuatkan hadis sahih dalam kad indah untuk dikongsi.',
+    'es-ES': 'Novedad en el menú Más: acceso directo a HadithShare, nuestra app de hadices auténticos para compartir en bonitas tarjetas.',
+    'es-MX': 'Novedad en el menú Más: acceso directo a HadithShare, nuestra app de hadices auténticos para compartir en bonitas tarjetas.',
 }
