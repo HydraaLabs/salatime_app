@@ -22,9 +22,6 @@ expected.each do |name, bundle_id|
     settings['PROVISIONING_PROFILE_SPECIFIER'] = profile.fetch('uuid')
     settings['PROVISIONING_PROFILE'] = profile.fetch('uuid')
     settings['SALATIME_APP_GROUP'] = 'group.net.salatime.app'
-    if name == 'Runner' && !state.fetch('google_reversed_client_id', '').empty?
-      settings['SALATIME_GOOGLE_REVERSED_CLIENT_ID'] = state.fetch('google_reversed_client_id')
-    end
   end
 end
 project.save

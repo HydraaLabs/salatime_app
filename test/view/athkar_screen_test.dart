@@ -12,8 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/dhikr_controller.dart';
 import 'package:salatime/controller/home_layout_controller.dart';
 import 'package:salatime/controller/quran_settings_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
-import 'package:salatime/data/repository/dikir_list_repo.dart';
 import 'package:salatime/data/repository/quran_setting_repo.dart';
 import 'package:salatime/helper/athkar_catalog.dart';
 import 'package:salatime/helper/route_helper.dart';
@@ -366,7 +364,6 @@ void main() {
       await tester.tap(key('athkar-reading-progress'));
       await tester.pumpAndSettle();
       expect(find.byType(ReadingProgressScreen), findsOneWidget);
-      expect(reading.historyCalls, 1);
       expect(reading.writes, 0);
     },
   );
@@ -462,15 +459,8 @@ void main() {
         },
       ]);
       await prefs.setString(LocalDhikrStorage.dhikrListKey, saved);
-      final api = ApiClient(
-        appBaseUrl: 'https://example.invalid',
-        sharedPreferences: prefs,
-      );
-      Get.put(DhikrRepo(sharedPreferences: prefs, apiClient: api));
       Get.put<SettingsController>(
-        _PersonalSettings(
-          QuranSettingsRepo(sharedPreferences: prefs, apiClient: api),
-        ),
+        _PersonalSettings(QuranSettingsRepo(sharedPreferences: prefs)),
       );
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();

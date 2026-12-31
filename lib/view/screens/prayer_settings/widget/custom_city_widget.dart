@@ -127,8 +127,6 @@ class CustomCityDialog extends StatelessWidget {
                     return const Center(child: LoadingIndicator());
                   }
 
-                  // While typing, show online search results (Nominatim);
-                  // otherwise the cities shipped with the app.
                   final suggestions =
                       prayerTimeController.search.value.trim().isNotEmpty
                       ? prayerTimeController.citySuggestions
@@ -217,6 +215,17 @@ class CustomCityDialog extends StatelessWidget {
                     },
                   );
                 }),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(
+                  '© GeoNames · © OpenStreetMap',
+                  textDirection: TextDirection.ltr,
+                  style: robotoRegular.copyWith(
+                    fontSize: Dimensions.FONT_SIZE_SMALL,
+                    color: Theme.of(context).hintColor,
+                  ),
+                ),
               ),
             ],
           ),

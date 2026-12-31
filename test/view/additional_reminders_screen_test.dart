@@ -424,11 +424,7 @@ void main() {
     'an open extras screen follows cloud restores and stops listening after disposal',
     (tester) async {
       final prefs = await SharedPreferences.getInstance();
-      final device = AppPreferenceDevice(
-        prefs,
-        scope: 'extras-ui',
-        reloadControllers: false,
-      );
+      final device = AppPreferenceDevice(prefs, reloadControllers: false);
       await tester.pumpWidget(
         app(AdditionalRemindersScreen(refreshSchedule: () async {}), 'fr'),
       );

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -30,13 +29,7 @@ class _Locations extends GeolocatorPlatform {
 }
 
 class _Prayer extends PrayerTimeController {
-  _Prayer(SharedPreferences prefs)
-    : super(
-        apiClient: ApiClient(
-          appBaseUrl: 'https://unused.invalid',
-          sharedPreferences: prefs,
-        ),
-      );
+  _Prayer(SharedPreferences prefs) : super();
   int fetches = 0;
   Completer<PrayerTimeModel?>? pending;
   @override

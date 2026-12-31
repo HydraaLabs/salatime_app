@@ -7,7 +7,6 @@ import 'package:salatime/controller/home_layout_controller.dart';
 import 'package:salatime/controller/internet_check_controller.dart';
 import 'package:salatime/controller/localization_controller.dart';
 import 'package:salatime/controller/theme_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/helper/route_helper.dart';
 import 'package:salatime/main.dart';
 import 'package:salatime/util/app_constants.dart';
@@ -32,15 +31,7 @@ void main() {
       final theme = Get.put(ThemeController(sharedPreferences: preferences));
       Get.put(HomeLayoutController(sharedPreferences: preferences));
       Get.put<InternetController>(_InternetController());
-      Get.put(
-        LocalizationController(
-          sharedPreferences: preferences,
-          apiClient: ApiClient(
-            appBaseUrl: AppConstants.BASE_URL,
-            sharedPreferences: preferences,
-          ),
-        ),
-      );
+      Get.put(LocalizationController(sharedPreferences: preferences));
       final originalRoutes = RouteHelper.routes;
       RouteHelper.routes = [
         GetPage(

@@ -95,15 +95,9 @@ void main() {
       [
         AppAnalyticsAction.surahSearch,
         AppAnalyticsAction.reciterSearch,
-        AppAnalyticsAction.readingCloudPrompt,
         AppAnalyticsAction.prayerDayToday,
       ].map((action) => action.eventName),
-      [
-        'surah_search',
-        'reciter_search',
-        'reading_cloud_prompt',
-        'prayer_day_today',
-      ],
+      ['surah_search', 'reciter_search', 'prayer_day_today'],
     );
   });
 }

@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'package:salatime/helper/prayer_calculation_methods.dart';
 import 'package:salatime/helper/notification_sound_catalog.dart';
 import 'package:salatime/helper/additional_reminder_plan.dart';
 import 'package:salatime/helper/prayer_notification_preferences.dart';
+
+typedef Document = Map<String, dynamic>;
 
 /// Explicit, versioned allow-list. Device permissions, tokens, locations and file
 /// paths never enter this document, even if supplied by a restored backup.
@@ -235,6 +238,24 @@ class PreferenceSchema {
     }
     return out;
   }
+
+  static dynamic _canonical(dynamic value) {
+    // JSON may write 22.0 as 22. Both describe the same preference.
+    if (value is double &&
+        value.isFinite &&
+        value == value.truncateToDouble()) {
+      return value.toInt();
+    }
+    if (value is Map) {
+      final keys = value.keys.cast<String>().toList()..sort();
+      return {for (final key in keys) key: _canonical(value[key])};
+    }
+    if (value is List) return value.map(_canonical).toList();
+    return value;
+  }
+
+  static bool same(dynamic a, dynamic b) =>
+      jsonEncode(_canonical(a)) == jsonEncode(_canonical(b));
 
   static Map<String, dynamic> flatten(
     Map<String, dynamic> source, [

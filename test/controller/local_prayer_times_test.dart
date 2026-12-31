@@ -1,25 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/util/app_constants.dart';
-
-class OfflineApi extends ApiClient {
-  OfflineApi(SharedPreferences prefs)
-    : super(appBaseUrl: 'https://example.invalid', sharedPreferences: prefs);
-  int requests = 0;
-  @override
-  Future<Response> postData(
-    String uri,
-    dynamic body, {
-    Map<String, String>? headers,
-  }) async {
-    requests++;
-    throw StateError('Automatic times must not need the network');
-  }
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,8 +24,7 @@ void main() {
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(channel, (_) async => deviceZone);
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      final api = OfflineApi(await SharedPreferences.getInstance());
-      final controller = PrayerTimeController(apiClient: api);
+      final controller = PrayerTimeController();
       await controller.fetchPrayerTime(
         reload: false,
         isManualPrayerTme: true,
@@ -59,7 +41,6 @@ void main() {
         ))!.data!.zuhrStart,
         '12:14',
       );
-      expect(api.requests, 0);
     },
   );
   test(
@@ -89,8 +70,7 @@ void main() {
         messenger.setMockMethodCallHandler(location, null);
       });
       final prefs = await SharedPreferences.getInstance();
-      final api = OfflineApi(prefs);
-      final controller = PrayerTimeController(apiClient: api);
+      final controller = PrayerTimeController();
       await controller.fetchPrayerTime(
         reload: false,
         isManualPrayerTme: true,
@@ -103,7 +83,6 @@ void main() {
       expect(controller.prayerTimeModel!.data!.fajrStart, isNot(before));
       expect(controller.prayerTimeZone, 'Europe/Paris');
       expect(locationCalls, isEmpty);
-      expect(api.requests, 0);
     },
   );
   test(
@@ -125,8 +104,7 @@ void main() {
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, null),
       );
-      final api = OfflineApi(await SharedPreferences.getInstance());
-      final controller = PrayerTimeController(apiClient: api);
+      final controller = PrayerTimeController();
       final first = await controller.fetchPrayerTime(
         reload: false,
         isManualPrayerTme: true,
@@ -145,8 +123,6 @@ void main() {
         applyResult: false,
       );
       expect(second?.data?.fajrStart, isNot(first?.data?.fajrStart));
-      expect(await controller.warmPrayerTimeCache(), 0);
-      expect(api.requests, 0);
     },
   );
 }

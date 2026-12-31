@@ -31,7 +31,7 @@ class _AudioPlayerViewState extends State<AudioPlayerView> {
   final AudioPlayerController _controller =
       Get.isRegistered<AudioPlayerController>()
       ? Get.find<AudioPlayerController>()
-      : Get.put(AudioPlayerController(apiClient: Get.find()));
+      : Get.put(AudioPlayerController());
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   QuranChapterCatalog? _chapterCatalog;

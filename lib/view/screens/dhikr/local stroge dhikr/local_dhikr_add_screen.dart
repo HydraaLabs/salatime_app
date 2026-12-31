@@ -21,9 +21,7 @@ class LocalDhikrAddScreen extends StatelessWidget {
       TextEditingController();
   final TextEditingController arabicDescriptionController =
       TextEditingController();
-  final DhikrController localDhikrController = Get.put(
-    DhikrController(dhikrRepo: Get.find()),
-  );
+  final DhikrController localDhikrController = Get.put(DhikrController());
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +134,7 @@ class LocalDhikrAddScreen extends StatelessWidget {
                     "dikir_add_successfully".tr,
                     isError: false,
                   );
-                  Get.put(DhikrController(dhikrRepo: Get.find()));
+                  Get.put(DhikrController());
                 }
               },
             ),

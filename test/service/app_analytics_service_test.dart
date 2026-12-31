@@ -86,17 +86,13 @@ void main() {
 
       await service.screenViewed('home');
       await service.screenViewed('settings');
-      await service.appAction(AppAnalyticsAction.accountSignIn);
+      await service.appAction(AppAnalyticsAction.surahSearch);
       expect(sink.events, isEmpty);
 
       configured.complete(sink);
       await initialization;
       await settle();
-      expect(sink.events, [
-        'screen:home',
-        'screen:settings',
-        'account_sign_in',
-      ]);
+      expect(sink.events, ['screen:home', 'screen:settings', 'surah_search']);
       expect(sink.collectionChanges, [true]);
       expect(service.available, true);
     },
@@ -157,13 +153,13 @@ void main() {
     final initialization = service.initialize();
     await service.screenViewed('home');
     for (var i = 0; i < AppAnalyticsService.maxPendingEvents + 10; i++) {
-      await service.appAction(AppAnalyticsAction.cloudSync);
+      await service.appAction(AppAnalyticsAction.reciterSearch);
     }
     configured.complete(sink);
     await initialization;
     await settle();
     expect(sink.events.length, AppAnalyticsService.maxPendingEvents);
-    expect(sink.events.every((event) => event == 'cloud_sync'), true);
+    expect(sink.events.every((event) => event == 'reciter_search'), true);
   });
 
   test(
@@ -173,7 +169,7 @@ void main() {
       await service.initialize();
       await service.setCollectionEnabled(false);
       await service.screenViewed('home');
-      await service.appAction(AppAnalyticsAction.accountSignUp);
+      await service.appAction(AppAnalyticsAction.reciterSearch);
       final restarted = create();
       await restarted.initialize();
       await restarted.screenViewed('home');
@@ -194,7 +190,7 @@ void main() {
       final service = create(enabledInBuild: false);
       await service.initialize();
       await service.screenViewed('home');
-      await service.appAction(AppAnalyticsAction.accountSignIn);
+      await service.appAction(AppAnalyticsAction.surahSearch);
       await settle();
       expect(service.collectionPreference.value, true);
       expect(service.collectionEnabled, false);
@@ -211,7 +207,7 @@ void main() {
       final service = create(factory: () => configured.future);
       final initialization = service.initialize();
       await service.screenViewed('home');
-      await service.appAction(AppAnalyticsAction.cloudSync);
+      await service.appAction(AppAnalyticsAction.reciterSearch);
       await service.setCollectionEnabled(false);
       configured.complete(sink);
       await initialization;
@@ -227,7 +223,7 @@ void main() {
     await service.initialize();
     await service.screenViewed('home');
     await service.screenViewed('settings');
-    await service.appAction(AppAnalyticsAction.accountSignIn);
+    await service.appAction(AppAnalyticsAction.surahSearch);
     await service.setCollectionEnabled(false);
     await service.setCollectionEnabled(true);
     await service.screenViewed('settings');
@@ -371,14 +367,14 @@ void main() {
       final firebase = _RecordingFirebaseAnalytics();
       final adapter = FirebaseAnalyticsSink(firebase);
       await adapter.screenViewed('home');
-      await adapter.appAction(AppAnalyticsAction.accountSignIn.eventName);
+      await adapter.appAction(AppAnalyticsAction.surahSearch.eventName);
       expect(firebase.calls[0].memberName, #logScreenView);
       expect(_nonNullArguments(firebase.calls[0]), {
         #screenName: 'home',
         #screenClass: 'SalaTime',
       });
       expect(firebase.calls[1].memberName, #logEvent);
-      expect(_nonNullArguments(firebase.calls[1]), {#name: 'account_sign_in'});
+      expect(_nonNullArguments(firebase.calls[1]), {#name: 'surah_search'});
     },
   );
   test(

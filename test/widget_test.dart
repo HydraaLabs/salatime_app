@@ -1,19 +1,17 @@
+import 'dart:convert';
 import 'package:salatime/helper/prayer_notification_preferences.dart';
 import 'package:salatime/view/screens/notification/widgets/sound_selection_field.dart';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/localization_controller.dart';
 import 'package:salatime/controller/noti_sound_controller.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_reminder_controller.dart';
 import 'package:salatime/controller/theme_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/helper/route_helper.dart';
 import 'package:salatime/helper/salat_waqt_service.dart';
@@ -32,7 +30,6 @@ void main() {
 
   test('SalaTime application identity is configured', () {
     expect(AppConstants.APP_NAME, 'SalaTime');
-    expect(Uri.parse(AppConstants.BASE_URL).host, 'salatime.net');
   });
 
   test('localized interface numerals are displayed with western digits', () {
@@ -130,132 +127,6 @@ void main() {
 
     expect(translations['fajr'], 'As-sobh');
     expect(translations['magrib'], 'Al-maghrib');
-  });
-
-  test(
-    'manual timetables are cached by date and calculation context',
-    () async {
-      SharedPreferences.setMockInitialValues({
-        AppConstants.IS_MANUAL_PRAYER_TIME: true,
-        AppConstants.isPrayerTme: true,
-        AppConstants.saveCityName: 'Fes',
-        'selectedCalculationMethod': '21',
-        'selectedPrayerMadhab': 'STANDARD',
-      });
-      final preferences = await SharedPreferences.getInstance();
-      const timezoneChannel = MethodChannel('flutter_timezone');
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            timezoneChannel,
-            (_) async => 'Africa/Casablanca',
-          );
-      addTearDown(
-        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(timezoneChannel, null),
-      );
-
-      final firstApi = _CountingPrayerApiClient(preferences);
-      final firstController = PrayerTimeController(apiClient: firstApi);
-      final requestedDate = DateTime(2026, 9, 7);
-
-      final first = await firstController.fetchPrayerTime(
-        reload: false,
-        isManualPrayerTme: true,
-        manualCity: 'Fes',
-        date: requestedDate,
-        applyResult: false,
-      );
-      final second = await firstController.fetchPrayerTime(
-        reload: false,
-        isManualPrayerTme: true,
-        manualCity: 'Fes',
-        date: requestedDate,
-        applyResult: false,
-      );
-
-      expect(first?.data?.date, '2026-09-07');
-      expect(second?.data?.date, '2026-09-07');
-      expect(firstApi.callCount, 1);
-
-      final secondApi = _CountingPrayerApiClient(preferences);
-      final secondController = PrayerTimeController(apiClient: secondApi);
-      final restored = await secondController.fetchPrayerTime(
-        reload: false,
-        isManualPrayerTme: true,
-        manualCity: 'Fes',
-        date: requestedDate,
-        applyResult: false,
-      );
-      expect(restored?.data?.date, '2026-09-07');
-      expect(secondApi.callCount, 0);
-
-      await secondController.fetchPrayerTime(
-        reload: false,
-        isManualPrayerTme: true,
-        manualCity: 'Fes',
-        date: DateTime(2026, 10, 23),
-        applyResult: false,
-      );
-      expect(secondApi.callCount, 1);
-      expect(secondApi.requestedDates, ['2026-10-23']);
-    },
-  );
-
-  test('manual prayer calendar is filled ahead and reused offline', () async {
-    SharedPreferences.setMockInitialValues({
-      AppConstants.IS_MANUAL_PRAYER_TIME: true,
-      AppConstants.isPrayerTme: true,
-      AppConstants.saveCityName: 'Fes',
-      'selectedCalculationMethod': '21',
-      'selectedPrayerMadhab': 'STANDARD',
-    });
-    final preferences = await SharedPreferences.getInstance();
-    const timezoneChannel = MethodChannel('flutter_timezone');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          timezoneChannel,
-          (_) async => 'Africa/Casablanca',
-        );
-    addTearDown(
-      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(timezoneChannel, null),
-    );
-
-    final api = _CountingPrayerApiClient(preferences);
-    final controller = PrayerTimeController(apiClient: api);
-    final today = DateTime(2026, 9, 8);
-    await controller.fetchPrayerTime(
-      reload: false,
-      isManualPrayerTme: true,
-      manualCity: 'Fes',
-      date: today,
-      applyResult: false,
-    );
-    expect(api.calendarCallCount, 1);
-    expect(api.dailyCallCount, 0);
-
-    expect(await controller.warmPrayerTimeCache(now: today), 0);
-    expect(api.requestedDates, ['2026-09-08']);
-    expect(api.calendarCallCount, 1);
-    expect(api.dailyCallCount, 0);
-
-    expect(await controller.warmPrayerTimeCache(now: today), 0);
-    expect(api.callCount, 1);
-
-    final offlineApi = _CountingPrayerApiClient(
-      preferences,
-      alwaysOffline: true,
-    );
-    final restoredController = PrayerTimeController(apiClient: offlineApi);
-    final restored = await restoredController.fetchPrayerTime(
-      reload: false,
-      isManualPrayerTme: true,
-      manualCity: 'Fes',
-      date: DateTime(2026, 10, 23),
-      applyResult: false,
-    );
-    expect(restored?.data?.date, '2026-10-23');
-    expect(offlineApi.callCount, 0);
   });
 
   test('startup routes no longer include the logo splash screen', () {
@@ -370,15 +241,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       SharedPreferences.setMockInitialValues({});
       final preferences = await SharedPreferences.getInstance();
-      Get.put(
-        LocalizationController(
-          sharedPreferences: preferences,
-          apiClient: ApiClient(
-            appBaseUrl: AppConstants.BASE_URL,
-            sharedPreferences: preferences,
-          ),
-        ),
-      );
+      Get.put(LocalizationController(sharedPreferences: preferences));
       addTearDown(Get.reset);
       String? previewedSound;
       await tester.pumpWidget(
@@ -653,22 +516,16 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     Get.put<SharedPreferences>(prefs);
     addTearDown(Get.reset);
-    final controller =
-        PrayerTimeController(
-            apiClient: ApiClient(
-              appBaseUrl: AppConstants.BASE_URL,
-              sharedPreferences: prefs,
-            ),
-          )
-          ..currentWaqtName.value = 'Maghrib'
-          ..currentWaktTime.value = '19:39'
-          ..prayerTimeModel = PrayerTimeModel(
-            data: Data(
-              date: '2026-09-12',
-              asrStart: '16:00',
-              maghribStart: '19:39',
-            ),
-          );
+    final controller = PrayerTimeController()
+      ..currentWaqtName.value = 'Maghrib'
+      ..currentWaktTime.value = '19:39'
+      ..prayerTimeModel = PrayerTimeModel(
+        data: Data(
+          date: '2026-09-12',
+          asrStart: '16:00',
+          maghribStart: '19:39',
+        ),
+      );
     var now = DateTime(2026, 9, 12, 16, 59, 59);
     await tester.pumpWidget(
       GetMaterialApp(
@@ -704,20 +561,14 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       Get.put<SharedPreferences>(prefs);
       addTearDown(Get.reset);
-      final controller =
-          PrayerTimeController(
-              apiClient: ApiClient(
-                appBaseUrl: AppConstants.BASE_URL,
-                sharedPreferences: prefs,
-              ),
-            )
-            ..prayerTimeModel = PrayerTimeModel(
-              data: Data(
-                date: '2026-09-16',
-                maghribStart: '19:25',
-                ishaStart: '20:51',
-              ),
-            );
+      final controller = PrayerTimeController()
+        ..prayerTimeModel = PrayerTimeModel(
+          data: Data(
+            date: '2026-09-16',
+            maghribStart: '19:25',
+            ishaStart: '20:51',
+          ),
+        );
       var now = DateTime(2026, 9, 16, 19, 50, 59);
       await tester.pumpWidget(
         GetMaterialApp(
@@ -775,26 +626,20 @@ void main() {
     addTearDown(Get.reset);
     final repository = SalatWaqtRepository();
     await repository.seedSalatWaqt();
-    final controller =
-        PrayerTimeController(
-            apiClient: ApiClient(
-              appBaseUrl: AppConstants.BASE_URL,
-              sharedPreferences: preferences,
-            ),
-          )
-          ..currentWaqtName.value = 'Fajr'
-          ..currentWaktTime.value = '05:31'
-          ..saveAddress.value = 'Fes'
-          ..prayerTimeModel = PrayerTimeModel(
-            data: Data(
-              fajrStart: '05:31',
-              sunrise: '06:57',
-              zuhrStart: '13:18',
-              asrStart: '16:54',
-              maghribStart: '19:39',
-              ishaStart: '21:00',
-            ),
-          );
+    final controller = PrayerTimeController()
+      ..currentWaqtName.value = 'Fajr'
+      ..currentWaktTime.value = '05:31'
+      ..saveAddress.value = 'Fes'
+      ..prayerTimeModel = PrayerTimeModel(
+        data: Data(
+          fajrStart: '05:31',
+          sunrise: '06:57',
+          zuhrStart: '13:18',
+          asrStart: '16:54',
+          maghribStart: '19:39',
+          ishaStart: '21:00',
+        ),
+      );
     var rescheduleCount = 0;
 
     await tester.pumpWidget(
@@ -901,7 +746,7 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('date arrows update prayer times and reuse cached dates', (
+  testWidgets('date arrows show the prayer times of the chosen day', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 1000);
@@ -913,6 +758,8 @@ void main() {
       AppConstants.IS_MANUAL_PRAYER_TIME: true,
       AppConstants.isPrayerTme: true,
       AppConstants.saveCityName: 'Fes',
+      AppConstants.manualCityLat: 34.0331,
+      AppConstants.manualCityLng: -5.0003,
       'selectedCalculationMethod': '21',
       'selectedPrayerMadhab': 'STANDARD',
     });
@@ -930,8 +777,7 @@ void main() {
           .setMockMethodCallHandler(timezoneChannel, null),
     );
 
-    final apiClient = _CountingPrayerApiClient(preferences);
-    final controller = PrayerTimeController(apiClient: apiClient)
+    final controller = PrayerTimeController()
       ..currentWaqtName.value = 'Fajr'
       ..currentWaktTime.value = '05:31'
       ..saveAddress.value = 'Fes'
@@ -977,19 +823,19 @@ void main() {
           .data,
       'Monday, September 7, 2026',
     );
-    expect(find.text('05:30'), findsOneWidget);
-    expect(apiClient.callCount, 1);
+    final next = await controller.getPrayerTimeForDate(DateTime(2026, 9, 7));
+    final fajr = next!.data!.fajrStart!;
+    expect(fajr, isNot('05:31'));
+    expect(find.text(fajr), findsOneWidget);
     expect(controller.prayerTimeModel?.data?.fajrStart, '05:31');
 
     await tester.tap(find.byKey(const ValueKey('prayer_date_previous')));
     await tester.pump();
-    expect(apiClient.callCount, 1);
 
     await tester.tap(find.byKey(const ValueKey('prayer_date_next')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(apiClient.callCount, 1);
-    expect(find.text('05:30'), findsOneWidget);
+    expect(find.text(fajr), findsOneWidget);
 
     // Tapping the date opens the Hijri calendar on the day shown.
     await tester.tap(find.byKey(const ValueKey('prayer_date_open_calendar')));
@@ -1011,24 +857,18 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     Get.put<SharedPreferences>(preferences);
     addTearDown(Get.reset);
-    final controller =
-        PrayerTimeController(
-            apiClient: ApiClient(
-              appBaseUrl: AppConstants.BASE_URL,
-              sharedPreferences: preferences,
-            ),
-          )
-          ..currentWaqtName.value = 'Maghrib'
-          ..currentWaktTime.value = '19:51'
-          ..prayerTimeModel = PrayerTimeModel(
-            data: Data(
-              fajrStart: '05:25',
-              zuhrStart: '13:22',
-              asrStart: '17:00',
-              maghribStart: '19:51',
-              ishaStart: '21:13',
-            ),
-          );
+    final controller = PrayerTimeController()
+      ..currentWaqtName.value = 'Maghrib'
+      ..currentWaktTime.value = '19:51'
+      ..prayerTimeModel = PrayerTimeModel(
+        data: Data(
+          fajrStart: '05:25',
+          zuhrStart: '13:22',
+          asrStart: '17:00',
+          maghribStart: '19:51',
+          ishaStart: '21:13',
+        ),
+      );
 
     await tester.pumpWidget(
       GetMaterialApp(
@@ -1061,90 +901,6 @@ class _TestTranslations extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
     'en_US': {'adhan': 'A'},
-  };
-}
-
-class _CountingPrayerApiClient extends ApiClient {
-  int callCount = 0;
-  int calendarCallCount = 0;
-  int dailyCallCount = 0;
-  final List<String> requestedDates = [];
-  final bool alwaysOffline;
-
-  _CountingPrayerApiClient(
-    SharedPreferences preferences, {
-    this.alwaysOffline = false,
-  }) : super(appBaseUrl: AppConstants.BASE_URL, sharedPreferences: preferences);
-
-  @override
-  Future<Response> postData(
-    String uri,
-    dynamic body, {
-    Map<String, String>? headers,
-  }) async {
-    callCount++;
-    final request = body as Map<String, dynamic>;
-    final date = request['date'] as String;
-    requestedDates.add(date);
-    if (alwaysOffline) {
-      return const Response(
-        statusCode: 1,
-        statusText: ApiClient.noInternetMessage,
-      );
-    }
-    if (uri == AppConstants.PRAYER_TIME_CALENDAR) {
-      calendarCallCount++;
-      final parsedAnchor = DateTime.parse(date);
-      final anchor = DateTime.utc(
-        parsedAnchor.year,
-        parsedAnchor.month,
-        parsedAnchor.day,
-      );
-      final firstDate = anchor.subtract(const Duration(days: 7));
-      final days = List.generate(53, (index) {
-        final day = firstDate.add(Duration(days: index));
-        final dayString = DateFormat('yyyy-MM-dd').format(day);
-        return _prayerTimeData(dayString);
-      });
-      return Response(
-        statusCode: 200,
-        body: {
-          'status': true,
-          'message': 'ok',
-          'data': {
-            'anchor_date': date,
-            'start_date': DateFormat('yyyy-MM-dd').format(firstDate),
-            'end_date': DateFormat(
-              'yyyy-MM-dd',
-            ).format(anchor.add(const Duration(days: 45))),
-            'past_days': 7,
-            'future_days': 45,
-            'count': 53,
-            'days': days,
-            'missing_dates': <String>[],
-          },
-        },
-      );
-    }
-    dailyCallCount++;
-    return Response(
-      statusCode: 200,
-      body: {'status': true, 'message': 'ok', 'data': _prayerTimeData(date)},
-    );
-  }
-
-  Map<String, dynamic> _prayerTimeData(String date) => {
-    'date': date,
-    'is_jumma': false,
-    'imsak': '05:20',
-    'fajr_start': '05:30',
-    'sunrise': '06:55',
-    'zuhr_start': '13:18',
-    'asr_start': '16:54',
-    'maghrib_start': '19:39',
-    'isha_start': '21:00',
-    'sehri': '05:20',
-    'iftar': '19:39',
   };
 }
 

@@ -1,4 +1,4 @@
-import 'package:salatime/view/screens/account/account_screen.dart';
+import 'package:salatime/view/base/phone_backup_card.dart';
 import 'package:salatime/view/screens/reminders/daily_prayer_markers_screen.dart';
 import 'package:salatime/view/screens/islamic_calendar/islamic_calendar_screen.dart';
 import 'package:salatime/view/screens/prayer_share/prayer_share_screen.dart';
@@ -61,7 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 children: [
                   const SizedBox(height: Dimensions.PADDING_SIZE_EXTRA_SMALL),
-                  const AccountSettingsCard(),
+                  const PhoneBackupCard(),
                   // Prayer Time Calculation Settings Section
                   const PrayerTimeCalculationSettings(),
 

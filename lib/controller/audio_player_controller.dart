@@ -7,25 +7,27 @@ import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart' show LoopMode;
 import 'package:http/http.dart' as http;
 import 'package:salatime/helper/quran_chapter_catalog.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/mp3quran_model.dart';
 import 'package:salatime/data/model/response/reciters_model.dart';
+import 'package:salatime/data/reciter_library.dart';
 import 'package:salatime/helper/audio_handler.dart';
 import 'package:salatime/helper/audio_service_helper.dart';
 import 'package:salatime/helper/debug_http_client.dart';
 import 'package:salatime/util/app_constants.dart';
 
 class AudioPlayerController extends GetxController {
-  final ApiClient apiClient;
-
   AudioPlayerController({
-    required this.apiClient,
     AudioHandler? audioHandler,
     http.Client? recitersHttpClient,
+    this.bundledReciters = ReciterLibrary.load,
   }) : _audioHandler = audioHandler ?? AudioServiceHelper.audioHandler,
        _recitersHttpClient = recitersHttpClient ?? appHttpClient;
 
   final http.Client _recitersHttpClient;
+
+  /// The list that ships with the app, by MP3Quran language.
+  final Future<List<Mp3QuranReciter>?> Function(String language)
+  bundledReciters;
 
   // Reciter API call
   RxBool isRecitersLoading = false.obs;
@@ -106,6 +108,22 @@ class AudioPlayerController extends GetxController {
     arabicReciterNamesUnavailable = false;
     update();
 
+    // The bundled list shows at once; the online one then brings the reciters
+    // and addresses that changed since.
+    List<Mp3QuranReciter>? bundled, bundledArabic;
+    if (!_reciterCatalogs.containsKey(language)) {
+      bundled = await _loadBundledReciters(language);
+      bundledArabic = language == 'ar'
+          ? bundled
+          : await _loadBundledReciters('ar');
+      if (generation != _recitersRequestGeneration || isClosed) return;
+      if (bundled != null && _displayedRecitersLanguage != language) {
+        _showReciters(language, bundled, bundledArabic);
+        isRecitersLoading(false);
+        update();
+      }
+    }
+
     final catalogs = await Future.wait([
       _loadReciterCatalog(language, forceRefresh: forceRefresh),
       if (language != 'ar')
@@ -113,34 +131,49 @@ class AudioPlayerController extends GetxController {
     ]);
     // A slow request for a previous language must not replace the current list.
     if (generation != _recitersRequestGeneration || isClosed) return;
-    final localized = catalogs.first ?? _reciterCatalogs[language];
+    final localized = catalogs.first ?? _reciterCatalogs[language] ?? bundled;
     final arabic = language == 'ar'
         ? localized
-        : catalogs.last ?? _reciterCatalogs['ar'];
-    hasReciterLoadError = catalogs.first == null;
+        : catalogs.last ?? _reciterCatalogs['ar'] ?? bundledArabic;
+    hasReciterLoadError = catalogs.first == null && bundled == null;
     arabicReciterNamesUnavailable = language != 'ar' && arabic == null;
-    if (localized != null) {
-      recitersMp3 = localized;
-      final arabicNames = {
-        for (final reciter in arabic ?? <Mp3QuranReciter>[])
-          if (reciter.id != null) reciter.id!: reciter.name,
-      };
-      recitersListApiData = RecitersModel(
-        result: true,
-        data: [
-          for (final reciter in localized)
-            if (reciter.id != null)
-              Data(
-                id: reciter.id,
-                name: reciter.name,
-                arabicName: arabicNames[reciter.id],
-              ),
-        ],
-      );
-      _displayedRecitersLanguage = language;
-    }
+    if (localized != null) _showReciters(language, localized, arabic);
     isRecitersLoading(false);
     update();
+  }
+
+  Future<List<Mp3QuranReciter>?> _loadBundledReciters(String language) async {
+    try {
+      return await bundledReciters(language);
+    } catch (error) {
+      if (kDebugMode) debugPrint('Bundled reciters unavailable: $error');
+      return null;
+    }
+  }
+
+  void _showReciters(
+    String language,
+    List<Mp3QuranReciter> localized,
+    List<Mp3QuranReciter>? arabic,
+  ) {
+    recitersMp3 = localized;
+    final arabicNames = {
+      for (final reciter in arabic ?? <Mp3QuranReciter>[])
+        if (reciter.id != null) reciter.id!: reciter.name,
+    };
+    recitersListApiData = RecitersModel(
+      result: true,
+      data: [
+        for (final reciter in localized)
+          if (reciter.id != null)
+            Data(
+              id: reciter.id,
+              name: reciter.name,
+              arabicName: arabicNames[reciter.id],
+            ),
+      ],
+    );
+    _displayedRecitersLanguage = language;
   }
 
   // Récitations (moshaf) disponibles pour un récitateur

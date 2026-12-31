@@ -3,11 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/audio_player_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 
 class _CountingController extends AudioPlayerController {
-  _CountingController(ApiClient client, AudioHandler handler)
-    : super(apiClient: client, audioHandler: handler);
+  _CountingController(AudioHandler handler) : super(audioHandler: handler);
   int updates = 0;
   @override
   void update([List<Object>? ids, bool condition = true]) {
@@ -25,15 +23,7 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues({});
       final handler = BaseAudioHandler();
-      final controller = Get.put(
-        _CountingController(
-          ApiClient(
-            appBaseUrl: 'https://example.com',
-            sharedPreferences: await SharedPreferences.getInstance(),
-          ),
-          handler,
-        ),
-      );
+      final controller = Get.put(_CountingController(handler));
       await Future<void>.delayed(Duration.zero);
       final previous = controller.updates;
       handler.mediaItem.add(const MediaItem(id: 'first', title: 'First'));

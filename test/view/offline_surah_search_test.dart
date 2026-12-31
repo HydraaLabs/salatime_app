@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:salatime/controller/offline_quran_controller.dart';
 import 'package:salatime/controller/quran_settings_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/offline_sura_model.dart';
 import 'package:salatime/data/repository/quran_setting_repo.dart';
 import 'package:salatime/helper/quran_chapter_catalog.dart';
@@ -70,15 +69,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     Get.put<SettingsController>(
-      _Settings(
-        QuranSettingsRepo(
-          sharedPreferences: prefs,
-          apiClient: ApiClient(
-            appBaseUrl: 'https://example.invalid',
-            sharedPreferences: prefs,
-          ),
-        ),
-      ),
+      _Settings(QuranSettingsRepo(sharedPreferences: prefs)),
     );
     controller = _Offline(fixture);
     Get.put<OfflineQuranController>(controller);

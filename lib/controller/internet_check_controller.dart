@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/view/base/custom_snackbar.dart';
 
 class InternetController extends GetxController {
@@ -49,9 +48,6 @@ class InternetController extends GetxController {
         connected ? 'online_back_message'.tr : 'offline_message'.tr,
         isError: !connected,
       );
-    }
-    if (connected && Get.isRegistered<PrayerTimeController>()) {
-      unawaited(Get.find<PrayerTimeController>().warmPrayerTimeCache());
     }
   }
 

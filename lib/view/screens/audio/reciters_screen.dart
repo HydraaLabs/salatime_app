@@ -31,7 +31,7 @@ class _ReciterScreenState extends State<ReciterScreen> {
     super.initState();
     _controller = Get.isRegistered<AudioPlayerController>()
         ? Get.find<AudioPlayerController>()
-        : Get.put(AudioPlayerController(apiClient: Get.find()));
+        : Get.put(AudioPlayerController());
   }
 
   @override

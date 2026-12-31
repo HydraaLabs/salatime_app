@@ -6,7 +6,6 @@ import 'package:get/get.dart';
 import 'package:salatime/controller/home_layout_controller.dart';
 import 'package:salatime/controller/quran_settings_controller.dart';
 import 'package:salatime/controller/zakat_calculator_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/mosque_settings_model.dart';
 import 'package:salatime/data/repository/quran_setting_repo.dart';
 import 'package:salatime/view/screens/zakat/item_field.dart';
@@ -15,14 +14,7 @@ import 'package:salatime/view/screens/zakat/zakat_detaile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Repository extends QuranSettingsRepo {
-  _Repository(SharedPreferences prefs)
-    : super(
-        sharedPreferences: prefs,
-        apiClient: ApiClient(
-          appBaseUrl: 'https://example.test',
-          sharedPreferences: prefs,
-        ),
-      );
+  _Repository(SharedPreferences prefs) : super(sharedPreferences: prefs);
 
   int requests = 0;
   late Future<Response> Function() respond;
@@ -153,20 +145,23 @@ void main() {
     expect(calculator.getTotalOwn(), isFalse);
   });
 
-  test('gold and silver are entered in grams and converted with their price', () {
-    final calculator = ZakatCalculatorController();
-    addTearDown(calculator.onClose);
-    calculator.own_gold.text = '100';
-    expect(calculator.getTotalOwn(), isFalse, reason: 'grams need a price');
-    expect(calculator.validateGoldPrice(''), isNotNull);
-    calculator.goldPricePerGram.text = '80';
-    calculator.own_silver.text = '1000';
-    calculator.silverPricePerGram.text = '0,9';
-    calculator.own_cash.text = '500';
-    expect(calculator.validateGoldPrice('80'), isNull);
-    expect(calculator.getTotalOwn(), isTrue);
-    expect(calculator.ownResult, 100 * 80 + 1000 * 0.9 + 500);
-  });
+  test(
+    'gold and silver are entered in grams and converted with their price',
+    () {
+      final calculator = ZakatCalculatorController();
+      addTearDown(calculator.onClose);
+      calculator.own_gold.text = '100';
+      expect(calculator.getTotalOwn(), isFalse, reason: 'grams need a price');
+      expect(calculator.validateGoldPrice(''), isNotNull);
+      calculator.goldPricePerGram.text = '80';
+      calculator.own_silver.text = '1000';
+      calculator.silverPricePerGram.text = '0,9';
+      calculator.own_cash.text = '500';
+      expect(calculator.validateGoldPrice('80'), isNull);
+      expect(calculator.getTotalOwn(), isTrue);
+      expect(calculator.ownResult, 100 * 80 + 1000 * 0.9 + 500);
+    },
+  );
 
   test('gold carats, value entry and status follow the majority rules', () {
     final calculator = ZakatCalculatorController();
@@ -366,16 +361,9 @@ void main() {
         );
         await tester.pump();
         expect(repository.requests, 1);
-        pending.complete(
-          response({
-            'zakat_description': 'Zakat explanation',
-          }),
-        );
+        pending.complete(response({'zakat_description': 'Zakat explanation'}));
         await tester.pumpAndSettle();
-        expect(
-          find.text('Zakat explanation'),
-          findsOneWidget,
-        );
+        expect(find.text('Zakat explanation'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -387,15 +375,13 @@ void main() {
         await show(tester, descriptionScreen());
         await tester.pumpAndSettle();
         expect(find.text('Unable to load settings'), findsOneWidget);
-        repository.respond = () async =>
-            response({'zakat_description': null});
+        repository.respond = () async => response({'zakat_description': null});
         await tester.tap(find.text('Retry'));
         await tester.pumpAndSettle();
         expect(find.text('No information available'), findsOneWidget);
         expect(find.text('null'), findsNothing);
-        repository.respond = () async => response({
-          'zakat_description': 'Available now',
-        });
+        repository.respond = () async =>
+            response({'zakat_description': 'Available now'});
         await tester.tap(find.text('Retry'));
         await tester.pumpAndSettle();
         expect(find.text('Available now'), findsOneWidget);
@@ -444,10 +430,7 @@ void main() {
     (tester) async {
       final pending = Completer<Response>();
       repository.respond = () => pending.future;
-      await show(
-        tester,
-        const ZakatDetaile(appBackButton: false),
-      );
+      await show(tester, const ZakatDetaile(appBackButton: false));
       await tester.pumpWidget(const SizedBox());
       pending.complete(response({'zakat_description': 'Late result'}));
       await tester.pumpAndSettle();

@@ -9,8 +9,8 @@ import 'package:salatime/controller/internet_check_controller.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
 import 'package:salatime/controller/quran_settings_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
-import 'package:salatime/data/model/response/mosque_settings_model.dart' as mosque;
+import 'package:salatime/data/model/response/mosque_settings_model.dart'
+    as mosque;
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/data/repository/quran_setting_repo.dart';
 import 'package:salatime/view/screens/home/classic/classic_home_screen.dart';
@@ -28,7 +28,7 @@ class _Settings extends SettingsController {
 }
 
 class _PrayerTimes extends PrayerTimeController {
-  _PrayerTimes({required super.apiClient});
+  _PrayerTimes();
   @override
   void onInit() {}
   @override
@@ -47,21 +47,15 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final client = ApiClient(
-      appBaseUrl: 'https://example.invalid',
-      sharedPreferences: prefs,
-    );
     Get.put<InternetController>(_Internet());
     final settings = Get.put<SettingsController>(
-      _Settings(QuranSettingsRepo(sharedPreferences: prefs, apiClient: client)),
+      _Settings(QuranSettingsRepo(sharedPreferences: prefs)),
     );
     settings.isMosqueSettingsLoading.value = false;
     settings.mosqueSettingsApiData = mosque.MosqueSettingsModel(
       data: mosque.Data(mosqueName: 'SalaTime', mosqueAddress: 'Fès'),
     );
-    final prayers = Get.put<PrayerTimeController>(
-      _PrayerTimes(apiClient: client),
-    );
+    final prayers = Get.put<PrayerTimeController>(_PrayerTimes());
     prayers.isManualPrayerTime.value = true;
     prayers.isprayerTimeLoading.value = false;
     prayers.is24HourFormat.value = true;

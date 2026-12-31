@@ -6,43 +6,8 @@ class AppConstants {
   static const String APP_NAME = 'SalaTime';
   static const String APP_VERSION = "7.0";
 
-  // main base url
-  // Override when building against a self-hosted SalaTime backend.
-  static const String BASE_URL = String.fromEnvironment(
-    'SALATIME_API_URL',
-    defaultValue: 'https://salatime.net',
-  );
-
-  // API's and API Kay's
-  static const String NEARBY_MOSQUE_URL =
-      'https://maps.googleapis.com/maps/api/place/nearbysearch';
   // mp3quran.net API (récitateurs + récitations audio du Coran)
-  static const String MP3QURAN_API_URL = 'https://mp3quran.net/api/v3';
-
-  //Endpoint url
-  static const String SURA_LIST = "/api/chapters";
-  static const String SURA_Detaile = "/api/verses/";
-  static const String JUZ_LIST = "/api/juzes";
-  static const String TRANSLATOR_ID = "?translator_id=";
-  static const String DUA_LIST = "/api/dua-list";
-  static const String DUA_DETAILES = "/api/dua-details/";
-  static const String DIKIR_LIST = "/api/dhikr-list";
-  static const String DIKIR_DETAILES = "/api/dhikr-details/";
-  static const String SIFAT_NAME_LIST = "/api/sifat-name-list";
-  static const String SIFAT_NAME_DETAILES = "/api/sifat-name-details/";
-  static const String TODAYS_PRAYER_TIME = "/api/today-prayer-time";
-  static const String PRAYER_TIME_CALENDAR = "/api/prayer-time-calendar";
-  static const String MOSQUE_SETTINGS = "/api/settings";
-  static const String TRANSLATOR = "/api/translators";
-  static const String CITY_LIST = "/api/get-cities";
-  static const String RECITERS = "/api/reciters";
-  static const String AUDIO_LIST = "/api/reciter-sura/";
-  static const String WALLPAPER_LIST = "/api/wallpapers";
-
-  //others key
-  static const String MAPS_API_KEY = String.fromEnvironment(
-    'SALATIME_MAPS_API_KEY',
-  );
+  static const String MP3QURAN_API_URL = 'https://www.mp3quran.net/api/v3';
 
   // Shared Key
   static const String THEME = 'theme';

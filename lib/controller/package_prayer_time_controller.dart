@@ -15,7 +15,7 @@ import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/service/analytics/app_analytics_service.dart';
-import 'package:salatime/data/api/api_client.dart';
+import 'package:salatime/data/city_library.dart';
 import 'package:salatime/data/model/response/city_suggestion_model.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/controller/theme_controller.dart';
@@ -28,14 +28,11 @@ import 'package:salatime/helper/built_in_cities.dart';
 import 'package:salatime/helper/ramadan_isha_settings.dart';
 import 'package:salatime/helper/prayer_calculation_methods.dart';
 import 'package:salatime/helper/salat_waqt_service.dart';
-import 'package:salatime/service/preference_cloud_sync.dart';
+import 'package:salatime/service/cloud/phone_cloud_backup.dart';
 import 'package:salatime/util/app_constants.dart';
 import 'package:salatime/view/base/custom_snackbar.dart';
 
 class PrayerTimeController extends GetxController implements GetxService {
-  final ApiClient apiClient;
-  PrayerTimeController({required this.apiClient});
-
   // local variable
   RxBool isprayerTimeLoading = false.obs;
   PrayerTimeModel? prayerTimeModel;
@@ -66,21 +63,13 @@ class PrayerTimeController extends GetxController implements GetxService {
   static const String _prayerTimeCachePrefix = 'prayer_time_response_cache_v1_';
   static const String _prayerTimeCacheIndexKey =
       'prayer_time_response_cache_v1_index';
-  static const String _prayerTimeCoveragePrefix =
-      'prayer_time_response_cache_v2_coverage_';
   static const String _automaticLatitudeKey = 'prayer_time_automatic_latitude';
   static const String _automaticLongitudeKey =
       'prayer_time_automatic_longitude';
   static const String _automaticCityKey = 'prayer_time_automatic_city';
   static const int _maxCachedPrayerTimes = 430;
-  static const int _offlineCalendarPastDays = 7;
-  static const int _offlineCalendarFutureDays = 45;
   final Map<String, PrayerTimeModel> _prayerTimeCache = {};
-  final Map<String, Future<PrayerTimeModel?>> _pendingPrayerTimeRequests = {};
-  final Map<String, Future<int>> _pendingPrayerCalendarRequests = {};
   Map<String, dynamic>? _lastPrayerTimeRequestTemplate;
-  bool _isWarmingPrayerTimeCache = false;
-  DateTime? _remoteRetryAfter;
 
   String? get prayerTimeZone =>
       _lastPrayerTimeRequestTemplate?['timezone'] as String?;
@@ -442,9 +431,9 @@ class PrayerTimeController extends GetxController implements GetxService {
 
   Future<void> selectAutomaticCalculationMethod(bool enabled) async {
     if (enabled) await _resolveConfiguredCountry();
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     await setAutomaticCalculationMethod(enabled);
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     _refreshCalculation();
   }
 
@@ -529,9 +518,9 @@ class PrayerTimeController extends GetxController implements GetxService {
     if (!PrayerCalculationMethods.contains(id)) {
       throw ArgumentError.value(id, 'id', 'Unknown calculation method');
     }
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     await setSelectedCalculationMethod(id);
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     _refreshCalculation();
   }
 
@@ -687,204 +676,21 @@ class PrayerTimeController extends GetxController implements GetxService {
     _prayerTimeCache[cacheKey] = model;
   }
 
-  Future<void> _storePrayerTime(
-    SharedPreferences prefs,
-    String cacheKey,
-    PrayerTimeModel model,
-  ) async {
-    _rememberPrayerTime(cacheKey, model);
-    final storageKey = _prayerTimeStorageKey(cacheKey);
-    await prefs.setString(storageKey, jsonEncode(model.toJson()));
-
-    final cacheIndex =
-        prefs.getStringList(_prayerTimeCacheIndexKey)?.toList() ?? <String>[];
-    cacheIndex
-      ..remove(storageKey)
-      ..add(storageKey);
-    while (cacheIndex.length > _maxCachedPrayerTimes) {
-      await prefs.remove(cacheIndex.removeAt(0));
-    }
-    await prefs.setStringList(_prayerTimeCacheIndexKey, cacheIndex);
-  }
-
   Future<PrayerTimeModel?> _loadPrayerTime(
     SharedPreferences prefs,
-    Map<String, dynamic> requestBody, {
-    bool allowNetwork = true,
-  }) async {
+    Map<String, dynamic> requestBody,
+  ) async {
     if (requestBody['type'] == 'automatic') {
       return LocalPrayerCalculator.calculate(
         RamadanIshaSettings.enrichRequest(requestBody, prefs),
       );
     }
-    final cacheKey = _prayerTimeCacheKey(requestBody);
-    final cached = await _cachedPrayerTime(prefs, cacheKey);
-    if (cached != null) return cached;
-    if (!allowNetwork ||
-        (_remoteRetryAfter?.isAfter(DateTime.now()) ?? false)) {
-      return null;
-    }
-
-    final pending = _pendingPrayerTimeRequests[cacheKey];
-    if (pending != null) return pending;
-
-    final request = () async {
-      try {
-        await _loadPrayerTimeCalendar(prefs, requestBody);
-        final calendarValue = await _cachedPrayerTime(prefs, cacheKey);
-        if (calendarValue != null) return calendarValue;
-        final response = await apiClient
-            .postData(AppConstants.TODAYS_PRAYER_TIME, requestBody)
-            .timeout(const Duration(seconds: 4));
-        if (response.statusCode == 200 &&
-            response.body is Map<String, dynamic>) {
-          final model = PrayerTimeModel.fromJson(response.body);
-          if (_isUsablePrayerTime(
-            model,
-            expectedDate: '${requestBody['date']}',
-          )) {
-            await _storePrayerTime(prefs, cacheKey, model);
-            return model;
-          }
-        }
-      } catch (error) {
-        debugPrint('Prayer calendar unavailable: $error');
-      }
-      _remoteRetryAfter = DateTime.now().add(const Duration(minutes: 2));
-      // A manually maintained timetable must not be replaced by invented times.
-      return null;
-    }();
-    _pendingPrayerTimeRequests[cacheKey] = request;
-    try {
-      return await request;
-    } finally {
-      _pendingPrayerTimeRequests.remove(cacheKey);
-    }
+    // A city saved by name only, whose place is unknown. Older versions stored
+    // its published timetable; it must not be replaced by invented times.
+    return _cachedPrayerTime(prefs, _prayerTimeCacheKey(requestBody));
   }
 
-  String _coverageStorageKey(Map<String, dynamic> requestTemplate) {
-    final contextKey = _prayerTimeCacheKey({...requestTemplate, 'date': ''});
-    return '$_prayerTimeCoveragePrefix${base64Url.encode(utf8.encode(contextKey))}';
-  }
-
-  Future<int> _loadPrayerTimeCalendar(
-    SharedPreferences prefs,
-    Map<String, dynamic> requestBody,
-  ) async {
-    final template = Map<String, dynamic>.from(requestBody)..remove('date');
-    final anchorDate = '${requestBody['date']}';
-    final pendingKey = _prayerTimeCacheKey(requestBody);
-    final pending = _pendingPrayerCalendarRequests[pendingKey];
-    if (pending != null) return pending;
-
-    final request = () async {
-      final response = await apiClient
-          .postData(AppConstants.PRAYER_TIME_CALENDAR, requestBody)
-          .timeout(const Duration(seconds: 5));
-      if (response.statusCode != 200 || response.body is! Map) return 0;
-
-      final responseBody = Map<String, dynamic>.from(response.body as Map);
-      if (responseBody['status'] != true || responseBody['data'] is! Map) {
-        return 0;
-      }
-
-      final calendar = Map<String, dynamic>.from(responseBody['data'] as Map);
-      final rawDays = calendar['days'];
-      if (calendar['anchor_date'] != anchorDate ||
-          calendar['past_days'] != _offlineCalendarPastDays ||
-          calendar['future_days'] != _offlineCalendarFutureDays ||
-          calendar['count'] !=
-              _offlineCalendarPastDays + _offlineCalendarFutureDays + 1 ||
-          rawDays is! List) {
-        return 0;
-      }
-
-      var validCount = 0;
-      var storedCount = 0;
-      final seenDates = <String>{};
-
-      for (final rawDay in rawDays) {
-        if (rawDay is! Map) continue;
-        final day = Map<String, dynamic>.from(rawDay);
-        final dayDate = '${day['date']}';
-        if (!seenDates.add(dayDate)) continue;
-
-        final model = PrayerTimeModel.fromJson({
-          'status': true,
-          'message': responseBody['message'],
-          'data': day,
-        });
-        if (!_isUsablePrayerTime(model, expectedDate: dayDate)) continue;
-
-        final dayRequest = <String, dynamic>{...template, 'date': dayDate};
-        final dayCacheKey = _prayerTimeCacheKey(dayRequest);
-        final existing = await _cachedPrayerTime(prefs, dayCacheKey);
-        await _storePrayerTime(prefs, dayCacheKey, model);
-        validCount++;
-        if (existing == null) storedCount++;
-      }
-
-      final expectedCount =
-          _offlineCalendarPastDays + _offlineCalendarFutureDays + 1;
-      if (validCount == expectedCount) {
-        await prefs.setString(_coverageStorageKey(template), anchorDate);
-      }
-
-      return storedCount;
-    }();
-
-    _pendingPrayerCalendarRequests[pendingKey] = request;
-    try {
-      return await request;
-    } catch (error) {
-      debugPrint('Prayer calendar sync failed: $error');
-      return 0;
-    } finally {
-      _pendingPrayerCalendarRequests.remove(pendingKey);
-    }
-  }
-
-  /// Keeps an offline rolling calendar without delaying the Home screen.
-  ///
-  /// A single backend request returns J-7 through J+45. Entries are immutable
-  /// for a date and calculation context; a failed request preserves every
-  /// previously cached value.
-  Future<int> warmPrayerTimeCache({DateTime? now}) async {
-    if (_isWarmingPrayerTimeCache ||
-        _lastPrayerTimeRequestTemplate == null ||
-        _lastPrayerTimeRequestTemplate?['type'] == 'automatic' ||
-        (_remoteRetryAfter?.isAfter(DateTime.now()) ?? false)) {
-      return 0;
-    }
-
-    _isWarmingPrayerTimeCache = true;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final template = Map<String, dynamic>.from(
-        _lastPrayerTimeRequestTemplate!,
-      );
-      final today = DateUtils.dateOnly(now ?? DateTime.now());
-      final coverageKey = _coverageStorageKey(template);
-      if (prefs.getString(coverageKey) ==
-          DateFormat('yyyy-MM-dd').format(today)) {
-        return 0;
-      }
-
-      return await _loadPrayerTimeCalendar(prefs, {
-        ...template,
-        'date': DateFormat('yyyy-MM-dd').format(today),
-      });
-    } finally {
-      _isWarmingPrayerTimeCache = false;
-    }
-  }
-
-  bool _isToday(DateTime date) {
-    final today = DateTime.now();
-    return date.year == today.year &&
-        date.month == today.month &&
-        date.day == today.day;
-  }
+  bool _isToday(DateTime date) => DateUtils.isSameDay(date, DateTime.now());
 
   Future<Map<String, dynamic>?> _restoreConfiguredTemplate(
     SharedPreferences prefs,
@@ -981,7 +787,7 @@ class PrayerTimeController extends GetxController implements GetxService {
       return _loadPrayerTime(prefs, {
         ...template,
         'date': DateFormat('yyyy-MM-dd').format(date),
-      }, allowNetwork: allowNetwork);
+      });
     }
     if (!allowNetwork) return null;
     final manualMode =
@@ -1111,9 +917,6 @@ class PrayerTimeController extends GetxController implements GetxService {
             prayerTimeModel?.data?.maghribStart,
           );
         }
-        if (_isToday(requestedDate)) {
-          unawaited(warmPrayerTimeCache());
-        }
       }
       return model;
     } catch (e) {
@@ -1205,7 +1008,6 @@ class PrayerTimeController extends GetxController implements GetxService {
 
   RxBool isCityListLoading = false.obs;
 
-  // Online city search (Nominatim / OpenStreetMap)
   RxList<CitySuggestionModel> citySuggestions = <CitySuggestionModel>[].obs;
   Timer? _citySearchDebounce;
   int _citySearchGeneration = 0;
@@ -1222,54 +1024,65 @@ class PrayerTimeController extends GetxController implements GetxService {
   void onCitySearchChanged(String query) {
     search.value = query;
     _citySearchDebounce?.cancel();
+    final generation = ++_citySearchGeneration;
     if (query.trim().length < 2) {
-      _citySearchGeneration++;
       citySuggestions.clear();
+      isCityListLoading(false);
       return;
     }
     _citySearchDebounce = Timer(
-      const Duration(milliseconds: 500),
-      () => searchCitiesOnline(query.trim()),
+      const Duration(milliseconds: 150),
+      () => unawaited(_searchCities(query.trim(), generation)),
     );
   }
 
-  /// Search cities online via Nominatim (OpenStreetMap).
-  Future<void> searchCitiesOnline(String query) async {
-    final generation = ++_citySearchGeneration;
+  /// The cities shipped with the app answer at once, without a connection.
+  /// Only a place they do not have is searched online.
+  Future<void> _searchCities(String query, int generation) async {
+    bool current() => !isClosed && generation == _citySearchGeneration;
     try {
-      isCityListLoading(true);
-      final lang = Get.locale?.languageCode ?? 'en';
-      final uri = Uri.parse(
-        'https://nominatim.openstreetmap.org/search'
-        '?q=${Uri.encodeComponent(query)}'
-        '&format=jsonv2&limit=8&addressdetails=1&accept-language=$lang',
+      isCityListLoading(citySuggestions.isEmpty);
+      final cities = await CityLibrary.search(
+        query,
+        language: Get.locale?.languageCode ?? 'en',
       );
-      final response = await appHttpClient
-          .get(
-            uri,
-            headers: const {
-              'User-Agent': 'SalaTime/1.0 (contact@salatime.net)',
-            },
-          )
-          .timeout(const Duration(seconds: 10));
-      if (isClosed || generation != _citySearchGeneration) return;
-      if (response.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(response.body);
-        citySuggestions.value = data
-            .whereType<Map<String, dynamic>>()
-            .map(CitySuggestionModel.fromJson)
-            .where((city) => city.name.isNotEmpty)
-            .toList();
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print("Error searching cities: $e");
-      }
+      if (!current()) return;
+      citySuggestions.value = cities;
+      if (cities.isNotEmpty) return;
+      isCityListLoading(true);
+      // Wait for a pause in typing before asking OpenStreetMap.
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      if (!current()) return;
+      final places = await _searchPlacesOnline(query);
+      if (current()) citySuggestions.value = places;
+    } catch (error) {
+      if (kDebugMode) debugPrint('City search unavailable: $error');
     } finally {
-      if (!isClosed && generation == _citySearchGeneration) {
-        isCityListLoading(false);
-      }
+      if (current()) isCityListLoading(false);
     }
+  }
+
+  /// Villages and other small places, from Nominatim (OpenStreetMap).
+  Future<List<CitySuggestionModel>> _searchPlacesOnline(String query) async {
+    final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
+      'q': query,
+      'format': 'jsonv2',
+      'limit': '8',
+      'addressdetails': '1',
+      'accept-language': Get.locale?.languageCode ?? 'en',
+    });
+    final response = await appHttpClient
+        .get(
+          uri,
+          headers: const {'User-Agent': 'SalaTime/1.0 (contact@salatime.net)'},
+        )
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode != 200) return const [];
+    return (jsonDecode(response.body) as List)
+        .whereType<Map<String, dynamic>>()
+        .map(CitySuggestionModel.fromJson)
+        .where((city) => city.name.isNotEmpty)
+        .toList();
   }
 
   // 12 or 24 hour format

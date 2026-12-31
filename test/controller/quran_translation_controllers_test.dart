@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/localization_controller.dart';
 import 'package:salatime/controller/offline_quran_controller.dart';
 import 'package:salatime/controller/quran_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/sura_detile_model.dart';
 import 'package:salatime/data/repository/sifatname_list_repo.dart';
 import 'package:salatime/service/quran/quran_translation_repository.dart';
@@ -48,24 +47,7 @@ class Translations extends QuranTranslationRepository {
 }
 
 class NoTextApi extends QuranRepo {
-  NoTextApi(SharedPreferences prefs)
-    : super(sharedPreferences: prefs, apiClient: _NoServer(prefs));
-  int get textCalls => (apiClient as _NoServer).calls;
-}
-
-class _NoServer extends ApiClient {
-  _NoServer(SharedPreferences prefs)
-    : super(appBaseUrl: 'https://example.test', sharedPreferences: prefs);
-  int calls = 0;
-  @override
-  Future<Response> getData(
-    String uri, {
-    Map<String, dynamic>? query,
-    Map<String, String>? headers,
-  }) async {
-    calls++;
-    throw StateError('Text must stay local');
-  }
+  NoTextApi(SharedPreferences prefs) : super(sharedPreferences: prefs);
 }
 
 void main() {
@@ -90,7 +72,6 @@ void main() {
       );
       await c.fetchSuraDetaileData(suraId: '87', translatorId: '1');
       expect(repository.calls, ['fr:87']);
-      expect(api.textCalls, 0);
       expect(c.suraNumber, 87);
       expect(
         c
@@ -238,10 +219,7 @@ void main() {
         QuranController(quranRepo: api, translations: repository),
       );
       final offline = Get.put(OfflineQuranController(translations: repository));
-      final locale = LocalizationController(
-        sharedPreferences: prefs,
-        apiClient: api.apiClient,
-      );
+      final locale = LocalizationController(sharedPreferences: prefs);
       await online.fetchSuraDetaileData(suraId: '2');
       await offline.loadSurahDetails(surahNumber: 87);
       repository.calls.clear();
@@ -257,7 +235,6 @@ void main() {
       expect(repository.calls.toSet(), {'ar:2', 'ar:87'});
       expect(online.suraNumber, 2);
       expect(offline.lastSurahNumber, 87);
-      expect(api.textCalls, 0);
     },
   );
 }

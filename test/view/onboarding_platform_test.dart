@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/localization_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/helper/prayer_notification_preferences.dart';
 import 'package:salatime/helper/route_helper.dart';
 import 'package:salatime/service/analytics/app_analytics_service.dart';
@@ -66,15 +65,7 @@ void main() {
           )
           .copyWith(enabled: true, sound: 'moatheni_ring2', minutes: 22);
       await PrayerNotificationPreferences.save(changed);
-      Get.put(
-        LocalizationController(
-          sharedPreferences: preferences,
-          apiClient: ApiClient(
-            appBaseUrl: AppConstants.BASE_URL,
-            sharedPreferences: preferences,
-          ),
-        ),
-      );
+      Get.put(LocalizationController(sharedPreferences: preferences));
       final analytics = _RecordingSink();
       final previousAnalytics = AppAnalyticsService.instance;
       addTearDown(() => AppAnalyticsService.instance = previousAnalytics);

@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
 import 'package:salatime/helper/salat_waqt_service.dart';
-import 'package:salatime/service/preference_cloud_sync.dart';
+import 'package:salatime/service/cloud/phone_cloud_backup.dart';
 import 'package:salatime/view/base/custom_app_bar.dart';
 
 class PrayerAdjustmentScreen extends StatefulWidget {
@@ -43,15 +43,14 @@ class _PrayerAdjustmentScreenState extends State<PrayerAdjustmentScreen> {
     final next = (previous + delta).clamp(-120, 120);
     if (previous == next) return;
     final generation = ++_saveGeneration;
-    (widget.noteLocalChange ?? PreferenceCloudSync.instance.noteLocalChange)();
+    (widget.noteLocalChange ?? PhoneCloudBackup.instance.noteLocalChange)();
     setState(() {
       saving = true;
       _error = null;
     });
     try {
       await adjustment.updateAdjustment(key, next);
-      (widget.noteLocalChange ??
-          PreferenceCloudSync.instance.noteLocalChange)();
+      (widget.noteLocalChange ?? PhoneCloudBackup.instance.noteLocalChange)();
       Get.find<PrayerTimeController>().update();
       // The buttons only wait for local storage, never Android scheduling/GPS.
       unawaited(_refreshSchedule(generation));

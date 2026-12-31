@@ -3,7 +3,6 @@ import 'package:salatime/view/base/bottom_navbar.dart';
 import 'package:salatime/view/screens/audio/audio_list.dart';
 import 'package:salatime/view/screens/audio/reciters_screen.dart';
 import 'package:salatime/view/screens/compass/compass_screen.dart';
-import 'package:salatime/view/screens/dhikr/api%20dhikr/dhikr_count_screen.dart';
 import 'package:salatime/view/screens/dhikr/dhikr_screen.dart';
 import 'package:salatime/view/screens/dhikr/local%20stroge%20dhikr/local_dhikr_add_screen.dart';
 import 'package:salatime/view/screens/dua/api%20dua/api_dua_view_screen.dart';
@@ -32,7 +31,6 @@ class RouteHelper {
   static String firstLaunchSetup = "/firstLaunchSetup";
   static String backgroundLocation = "/backgroundLocation";
   static String dhikr = "/dhikr";
-  static String dhikrCount = "/dhikrCount";
   static String addDhikr = "/addDhikr";
   static String compass = "/Compass";
   static String nearByMosque = "/nearByMosque";
@@ -57,7 +55,6 @@ class RouteHelper {
   static String getHomeRoute() => home;
   static String getBottomNavbarRoute() => bottomNavbar;
   static String getDhikrRoute() => dhikr;
-  static String getDhikrCountRoute() => dhikrCount;
   static String getAddDhikrRoute() => addDhikr;
   static String getCompassRoute() => compass;
   static String getNearByMosqueRoute() => compass;
@@ -102,11 +99,6 @@ class RouteHelper {
     GetPage(
       name: dhikr,
       page: () => const DhikrScreen(appBackButton: true),
-      transition: Transition.cupertinoDialog,
-    ),
-    GetPage(
-      name: dhikrCount,
-      page: () => const DhikrCountScreen(appBackButton: true),
       transition: Transition.cupertinoDialog,
     ),
     GetPage(

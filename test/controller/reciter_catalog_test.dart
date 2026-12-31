@@ -8,8 +8,8 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:salatime/controller/audio_player_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/mp3quran_model.dart';
+import 'package:salatime/data/reciter_library.dart';
 import 'package:salatime/helper/catalog_search.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,23 +33,65 @@ http.Response catalog(List<Map<String, dynamic>> reciters) => http.Response(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late ApiClient api;
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    api = ApiClient(
-      appBaseUrl: 'https://example.com',
-      sharedPreferences: await SharedPreferences.getInstance(),
-    );
     Get.locale = const Locale('fr');
   });
   tearDown(Get.reset);
 
-  AudioPlayerController controller(http.Client httpClient) =>
-      AudioPlayerController(
-        apiClient: api,
-        audioHandler: BaseAudioHandler(),
-        recitersHttpClient: httpClient,
+  AudioPlayerController controller(
+    http.Client httpClient, {
+    Future<List<Mp3QuranReciter>?> Function(String)? bundled,
+  }) => AudioPlayerController(
+    audioHandler: BaseAudioHandler(),
+    recitersHttpClient: httpClient,
+    bundledReciters: bundled ?? (_) async => null,
+  );
+
+  test('the bundled list shows at once, then the online one', () async {
+    final online = Completer<http.Response>();
+    final audio = controller(
+      MockClient((_) => online.future),
+      bundled: ReciterLibrary.load,
+    );
+    final fetching = audio.fetchReciterData();
+    while (audio.isRecitersLoading.value) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    expect(audio.recitersListApiData!.data!.length, greaterThan(200));
+    expect(audio.recitersListApiData!.data!.first.arabicName, isNotEmpty);
+    final recitation = audio.recitersMp3.first.moshaf!.first;
+    expect(recitation.surahList.length, recitation.surahTotal);
+    expect(recitation.suraUrl(1), matches(r'^https://.+/001\.mp3$'));
+    online.complete(catalog([reciter(1, 'En ligne')]));
+    await fetching;
+    expect(audio.recitersMp3.single.name, 'En ligne');
+  });
+
+  test('the bundled list stays usable offline, in every language', () async {
+    for (final language in [
+      'ar',
+      'en',
+      'fr',
+      'tr',
+      'es',
+      'id',
+      'bn',
+      'ur',
+      'fa',
+      'ms',
+    ]) {
+      Get.locale = Locale(language);
+      final audio = controller(
+        MockClient((_) async => throw http.ClientException('offline')),
+        bundled: ReciterLibrary.load,
       );
+      await audio.fetchReciterData();
+      expect(audio.recitersMp3.length, greaterThan(200), reason: language);
+      expect(audio.hasReciterLoadError, isFalse);
+      expect(audio.arabicReciterNamesUnavailable, isFalse);
+    }
+  });
 
   test(
     'joins real Arabic aliases by ID without replacing names or moshafs',

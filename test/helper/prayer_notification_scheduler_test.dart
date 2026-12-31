@@ -10,7 +10,6 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:salatime/helper/islamic_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/helper/local_prayer_calculator.dart';
 import 'package:salatime/helper/additional_reminder_plan.dart';
@@ -20,13 +19,7 @@ import 'package:salatime/helper/salat_waqt_service.dart';
 import 'package:salatime/helper/prayer_widget_sync.dart';
 
 class CachedPrayerController extends PrayerTimeController {
-  CachedPrayerController(SharedPreferences prefs, this.date)
-    : super(
-        apiClient: ApiClient(
-          appBaseUrl: 'https://unused.invalid',
-          sharedPreferences: prefs,
-        ),
-      );
+  CachedPrayerController(SharedPreferences prefs, this.date) : super();
   String date;
   final extraDates = <String>{};
   bool fresh = true;

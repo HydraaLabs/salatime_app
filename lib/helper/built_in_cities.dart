@@ -1,3 +1,4 @@
+import 'package:salatime/data/city_library.dart';
 import 'package:salatime/data/model/response/city_suggestion_model.dart';
 import 'package:salatime/helper/automatic_prayer_method.dart';
 import 'package:salatime/util/app_constants.dart';
@@ -35,16 +36,27 @@ class BuiltInCities {
         .toLowerCase();
     for (final city in all) {
       if (city.name.toLowerCase() != saved) continue;
-      await prefs.setDouble(AppConstants.manualCityLat, city.lat);
-      await prefs.setDouble(AppConstants.manualCityLng, city.lng);
-      await AutomaticPrayerMethod.saveCountry(
-        prefs,
-        manual: true,
-        code: city.countryCode,
-        latitude: city.lat,
-        longitude: city.lng,
-      );
-      return;
+      return _save(prefs, city);
     }
+    if (saved == null) return;
+    final name = CityLibrary.fold(saved.split(',').first).trim();
+    final matches = await CityLibrary.search(name, language: 'en', limit: 1);
+    if (matches.isEmpty || CityLibrary.fold(matches.first.name) != name) return;
+    await _save(prefs, matches.first);
+  }
+
+  static Future<void> _save(
+    SharedPreferences prefs,
+    CitySuggestionModel city,
+  ) async {
+    await prefs.setDouble(AppConstants.manualCityLat, city.lat);
+    await prefs.setDouble(AppConstants.manualCityLng, city.lng);
+    await AutomaticPrayerMethod.saveCountry(
+      prefs,
+      manual: true,
+      code: city.countryCode,
+      latitude: city.lat,
+      longitude: city.lng,
+    );
   }
 }

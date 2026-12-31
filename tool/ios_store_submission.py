@@ -91,7 +91,7 @@ def review_notes(source_notes, previous_version, attachments_inherited, release_
     """Keep review access and demo evidence without appending an unbounded history.
 
     The previous version remains the complete, untouched historical record. This
-    release's notes retain its account instructions, demonstration paragraphs and
+    release's notes retain its demonstration paragraphs and
     every original URL. Unknown source layouts are preserved verbatim and fail
     safely if they cannot fit; no arbitrary truncation or private field is used.
     Apple's Notes limit is 4,000 UTF-8 bytes, rather than 4,000 characters.
@@ -119,15 +119,12 @@ def review_notes(source_notes, previous_version, attachments_inherited, release_
                                               'The historical SalaTime-AppReview-demo.mp4')
                 demonstrations.append(paragraph)
         require(bool(demonstrations), 'Previous demonstration notes need review before submission')
-        account = [line.strip() for line in source_notes.splitlines()
-                   if line.strip().startswith(('Settings > Account:', 'Create account:'))]
-        require(any(line.startswith('Settings > Account:') for line in account),
-                'Previous account instructions need review before submission')
         sections = [release_note or REVIEW_NOTE,
             ('ACCESS: Free public prayer/Quran tools; no membership, purchase or subscription. '
-             'Core features need no account. Streaming, maps and sync need internet. '
+             'Core features need no account. Streaming and maps need internet. '
              'Location/notifications are optional; a manual city is available.'),
-            *account,
+            ('ACCOUNTS: The app has no accounts or sign-in any more. Reading progress and settings stay '
+             "on the device and in the user's own iCloud (key-value storage), restored on a new iPhone."),
             ('LOCATION: More > Settings > Prayer time settings > Update as you travel '
              '(French: Actualiser lors des déplacements). Optional; not requested at onboarding. '
              'One neutral Next button precedes system authorization; no Activate/No thanks choice or dismissal. '
@@ -999,7 +996,7 @@ def self_test():
                     'CONTENT AND SERVICES\nPermission: https://www.mp3quran.net/eng/privacy\n'
                     'Terms: https://quranenc.com/en/home/api\nSupport: https://salatime.net/support')
 
-        def test_compact_notes_preserve_auth_demo_links_and_limitations(self):
+        def test_compact_notes_drop_accounts_and_preserve_demo_links_and_limitations(self):
             source = self.historical_notes()
             notes = review_notes(source, '1.0.27', False)
             self.assertLessEqual(len(notes.encode('utf-8')), 4000)
@@ -1009,9 +1006,8 @@ def self_test():
             self.assertIn('remains attached to that previous version', notes)
             for url in re.findall(r'https?://[^\s<>]+', source):
                 self.assertIn(url, notes)
-            for line in source.splitlines():
-                if line.startswith(('Settings > Account:', 'Create account:')):
-                    self.assertIn(line, notes)
+            self.assertIn('no accounts or sign-in', notes)
+            self.assertNotIn('use the verified demo account', notes)
             self.assertIn('30-day interval, maximum 3 attempts', notes)
             self.assertNotIn('Historical release summary.', notes)
 

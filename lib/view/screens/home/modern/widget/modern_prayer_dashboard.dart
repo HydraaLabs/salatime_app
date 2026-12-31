@@ -1,5 +1,5 @@
 import 'package:salatime/service/analytics/app_analytics_service.dart';
-import 'package:salatime/service/preference_cloud_sync.dart';
+import 'package:salatime/service/cloud/phone_cloud_backup.dart';
 import 'package:salatime/helper/prayer_notification_preferences.dart';
 import 'package:salatime/helper/additional_reminder_plan.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
@@ -150,7 +150,7 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard>
     );
     final previousValue = _notificationStates[selectedPrayer] ?? false;
     final nextValue = !previousValue;
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     setState(() {
       _notificationStates[selectedPrayer] = nextValue;
       _updatingPrayerIds.add(prayerId);
@@ -163,7 +163,7 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard>
         nextValue,
       );
       saved = true;
-      PreferenceCloudSync.instance.noteLocalChange();
+      PhoneCloudBackup.instance.noteLocalChange();
 
       unawaited(_refreshPrayerNotifications(nextValue));
     } catch (error) {
@@ -209,7 +209,7 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard>
     final previousValue = _middleNightEnabled;
     if (previousValue == null || _updatingMiddleNight) return;
     final nextValue = !previousValue;
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     setState(() {
       _middleNightEnabled = nextValue;
       _updatingMiddleNight = true;
@@ -219,7 +219,7 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard>
         AdditionalReminderType.middleNight,
         enabled: nextValue,
       );
-      PreferenceCloudSync.instance.noteLocalChange();
+      PhoneCloudBackup.instance.noteLocalChange();
       unawaited(_refreshPrayerNotifications(nextValue));
     } catch (error) {
       Get.log('Failed to update the middle of the night reminder: $error');

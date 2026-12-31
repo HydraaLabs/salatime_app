@@ -15,7 +15,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/helper/local_prayer_calculator.dart';
 import 'package:salatime/helper/automatic_prayer_method.dart';
@@ -27,23 +26,6 @@ import 'package:salatime/helper/salat_waqt_service.dart';
 import 'package:salatime/helper/prayer_widget_sync.dart';
 import 'package:salatime/service/cloud/preference_schema.dart';
 import 'package:salatime/util/app_constants.dart';
-
-class _OfflineApi extends ApiClient {
-  _OfflineApi(SharedPreferences prefs)
-    : super(appBaseUrl: 'https://unused.invalid', sharedPreferences: prefs);
-
-  int requests = 0;
-
-  @override
-  Future<Response> postData(
-    String uri,
-    dynamic body, {
-    Map<String, String>? headers,
-  }) async {
-    requests++;
-    throw StateError('Calculation settings must not request the API');
-  }
-}
 
 class _NoNetwork extends HttpOverrides {
   int attempts = 0;
@@ -111,7 +93,6 @@ class _Harness {
   };
 
   late SharedPreferences prefs;
-  late _OfflineApi api;
   late PrayerTimeController controller;
   final notificationCalls = <String>[];
   final locationCalls = <String>[];
@@ -128,8 +109,7 @@ class _Harness {
     Get.locale = const Locale('en');
     SharedPreferences.setMockInitialValues(values);
     prefs = await SharedPreferences.getInstance();
-    api = _OfflineApi(prefs);
-    controller = PrayerTimeController(apiClient: api);
+    controller = PrayerTimeController();
     Get.put<PrayerTimeController>(controller);
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -183,7 +163,6 @@ class _Harness {
         // Drain the shared coalescing timer before removing platform mocks.
         await drain();
         await PrayerWidgetSync.refresh();
-        expect(api.requests, 0);
         expect(network.attempts, 0);
         expect(locationCalls, isEmpty);
         expect(permissionCalls, isEmpty);
@@ -251,7 +230,7 @@ void main() {
         harness.controller.prayerTimeModel!.data!.toJson(),
         harness.expected('12').data!.toJson(),
       );
-      final restarted = PrayerTimeController(apiClient: harness.api);
+      final restarted = PrayerTimeController();
       await restarted.loadPrayerTimeSettings();
       expect(restarted.automaticCalculationMethod, isTrue);
       expect(restarted.selectedCalculationMethod, '12');
@@ -282,7 +261,7 @@ void main() {
       await harness.controller.loadPrayerTimeSettings();
       expect(harness.controller.automaticCalculationMethod, isFalse);
       expect(harness.controller.selectedCalculationMethod, '21');
-      final restarted = PrayerTimeController(apiClient: harness.api);
+      final restarted = PrayerTimeController();
       await restarted.loadPrayerTimeSettings();
       expect(restarted.automaticCalculationMethod, isFalse);
       expect(restarted.selectedCalculationMethod, '21');
@@ -416,7 +395,7 @@ void main() {
       harness.reverseCountry = 'offline';
       await harness.controller.selectAutomaticCalculationMethod(true);
       expect(harness.controller.selectedCalculationMethod, '12');
-      final restarted = PrayerTimeController(apiClient: harness.api);
+      final restarted = PrayerTimeController();
       await restarted.loadPrayerTimeSettings();
       expect(restarted.selectedCalculationMethod, '12');
       expect(restarted.calculationCountry, isNull);
@@ -715,7 +694,7 @@ void main() {
         jsonEncode([
           'manual',
           date,
-          'paris',
+          'village sans coordonnées',
           '',
           '',
           '3',
@@ -727,7 +706,7 @@ void main() {
     await harness.initialize({
       AppConstants.isPrayerTme: true,
       AppConstants.IS_MANUAL_PRAYER_TIME: true,
-      AppConstants.saveCityName: 'Paris',
+      AppConstants.saveCityName: 'Village sans coordonnées',
       'selectedCalculationMethod': '3',
       'selectedPrayerMadhab': 'STANDARD',
       'prayer_time_response_cache_v1_$key': jsonEncode(published.toJson()),
@@ -747,7 +726,7 @@ void main() {
     // A cold controller has no old request template to preserve. The saved
     // official timetable must remain usable under the newly selected method.
     await harness.controller.setSelectedPrayerMadhab('HANAFI');
-    final restarted = PrayerTimeController(apiClient: harness.api);
+    final restarted = PrayerTimeController();
     await restarted.refreshConfiguredPrayerTime();
     expect(restarted.selectedCalculationMethod, '12');
     expect(restarted.selectedPrayerMadhab, 'HANAFI');
