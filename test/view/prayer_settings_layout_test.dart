@@ -47,8 +47,6 @@ class _PrayerController extends PrayerTimeController {
   }
 
   @override
-  Future<void> cityCategoryListData() async {}
-  @override
   Future<void> refreshConfiguredPrayerTime() async {
     configuredRefreshes++;
   }

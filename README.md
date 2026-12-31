@@ -46,6 +46,10 @@ ORG_GRADLE_PROJECT_salatimePreview=true flutter run -d YOUR_DEVICE_ID
 ```
 
 This installs `net.salatime.app.preview` with separate app data.
+Quran lists, duas, the names of Allah and general settings ship with the app
+(`assets/content/reference.json`, exported from the website on 2026-12-31).
+Nearby mosques come directly from OpenStreetMap.
+
 The default API is `https://salatime.net`. For an independent installation, install
 the [backend](https://github.com/HydraaLabs/salatime#installation) and supply its URL:
 

@@ -102,6 +102,7 @@ flutter:
     - assets/language/
     - assets/audio/
     - assets/athkar/
+    - assets/content/
     - assets/quran/
     - assets/quran/en/
     - assets/quran/translations/

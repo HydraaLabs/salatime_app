@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/helper/salat_waqt_service.dart';
 import 'package:salatime/helper/automatic_prayer_method.dart';
+import 'package:salatime/helper/built_in_cities.dart';
 import 'package:salatime/helper/location_auto_update_service.dart';
 import 'package:salatime/util/app_constants.dart';
 import 'package:salatime/util/dimensions.dart';
@@ -126,105 +127,14 @@ class CustomCityDialog extends StatelessWidget {
                     return const Center(child: LoadingIndicator());
                   }
 
-                  // While typing, show online search results (Nominatim).
-                  if (prayerTimeController.search.value.trim().isNotEmpty) {
-                    final suggestions = prayerTimeController.citySuggestions;
+                  // While typing, show online search results (Nominatim);
+                  // otherwise the cities shipped with the app.
+                  final suggestions =
+                      prayerTimeController.search.value.trim().isNotEmpty
+                      ? prayerTimeController.citySuggestions
+                      : BuiltInCities.all;
 
-                    if (suggestions.isEmpty) {
-                      return Center(
-                        child: Text(
-                          'no_data_found'.tr,
-                          style: robotoMedium.copyWith(
-                            fontSize: Dimensions.FONT_SIZE_LARGE,
-                          ),
-                        ),
-                      );
-                    }
-
-                    return ListView.separated(
-                      itemCount: suggestions.length,
-                      separatorBuilder: (_, __) =>
-                          const Divider(thickness: 0.7),
-                      itemBuilder: (context, index) {
-                        final city = suggestions[index];
-                        return Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () async {
-                              final prefs =
-                                  await SharedPreferences.getInstance();
-                              await LocationAutoUpdateService.disable();
-                              await prefs.setBool(
-                                AppConstants.isPrayerTme,
-                                true,
-                              );
-                              await prefs.setString(
-                                AppConstants.saveCityName,
-                                city.displayName,
-                              );
-                              await prefs.setDouble(
-                                AppConstants.manualCityLat,
-                                city.lat,
-                              );
-                              await prefs.setDouble(
-                                AppConstants.manualCityLng,
-                                city.lng,
-                              );
-                              await AutomaticPrayerMethod.saveCountry(
-                                prefs,
-                                manual: true,
-                                code: city.countryCode,
-                                latitude: city.lat,
-                                longitude: city.lng,
-                              );
-
-                              prayerTimeController.fetchPrayerTime(
-                                isManualPrayerTme: true,
-                                manualCity: city.displayName,
-                              );
-                              prayerTimeController.getLocation();
-                              Get.back();
-                              SalatWaqtService.refreshAfterChange();
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              child: Row(
-                                children: [
-                                  SvgPicture.asset(
-                                    Images.Icon_Location,
-                                    height: 20,
-                                    color: Theme.of(context).hintColor,
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Text(
-                                      city.displayName,
-                                      style: robotoMedium.copyWith(
-                                        fontSize: Dimensions.FONT_SIZE_LARGE,
-                                        color: Get.isDarkMode
-                                            ? Colors.white
-                                            : Colors.grey.shade900,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  }
-
-                  // No search text: show the backend city list (legacy manual
-                  // mode, e.g. "Makkah").
-                  final cityList =
-                      prayerTimeController.cityModelData?.data ?? [];
-
-                  if (cityList.isEmpty) {
+                  if (suggestions.isEmpty) {
                     return Center(
                       child: Text(
                         'no_data_found'.tr,
@@ -236,10 +146,10 @@ class CustomCityDialog extends StatelessWidget {
                   }
 
                   return ListView.separated(
-                    itemCount: cityList.length,
+                    itemCount: suggestions.length,
                     separatorBuilder: (_, __) => const Divider(thickness: 0.7),
                     itemBuilder: (context, index) {
-                      final cityName = cityList[index];
+                      final city = suggestions[index];
                       return Material(
                         color: Colors.transparent,
                         child: InkWell(
@@ -249,18 +159,27 @@ class CustomCityDialog extends StatelessWidget {
                             await prefs.setBool(AppConstants.isPrayerTme, true);
                             await prefs.setString(
                               AppConstants.saveCityName,
-                              cityName,
+                              city.displayName,
                             );
-                            // Legacy manual mode: no coordinates for this city.
-                            await prefs.remove(AppConstants.manualCityLat);
-                            await prefs.remove(AppConstants.manualCityLng);
-                            await prefs.remove(
-                              AutomaticPrayerMethod.manualCountryKey,
+                            await prefs.setDouble(
+                              AppConstants.manualCityLat,
+                              city.lat,
+                            );
+                            await prefs.setDouble(
+                              AppConstants.manualCityLng,
+                              city.lng,
+                            );
+                            await AutomaticPrayerMethod.saveCountry(
+                              prefs,
+                              manual: true,
+                              code: city.countryCode,
+                              latitude: city.lat,
+                              longitude: city.lng,
                             );
 
                             prayerTimeController.fetchPrayerTime(
                               isManualPrayerTme: true,
-                              manualCity: cityName,
+                              manualCity: city.displayName,
                             );
                             prayerTimeController.getLocation();
                             Get.back();
@@ -281,7 +200,7 @@ class CustomCityDialog extends StatelessWidget {
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Text(
-                                    cityName,
+                                    city.displayName,
                                     style: robotoMedium.copyWith(
                                       fontSize: Dimensions.FONT_SIZE_LARGE,
                                       color: Get.isDarkMode

@@ -37,7 +37,6 @@ class _PrayerTimeCalculationSettingsState
     controller.loadSwitchValue();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      controller.cityCategoryListData();
       controller.refreshConfiguredPrayerTime().catchError((Object error) {
         debugPrint('Configured prayer time refresh failed: $error');
       });
@@ -150,27 +149,10 @@ class _PrayerTimeCalculationSettingsState
                       ),
                       const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
                       InkWell(
-                        onTap:
-                            prayerTimeController.cityModelData != null &&
-                                prayerTimeController.cityModelData!.data !=
-                                    null &&
-                                prayerTimeController
-                                    .cityModelData!
-                                    .data!
-                                    .isNotEmpty
-                            ? () {
-                                showDialog(
-                                  context: context,
-                                  builder: (context) {
-                                    return const CustomCityDialog();
-                                  },
-                                );
-                              }
-                            : () {
-                                debugPrint(
-                                  "city Data is null or empty. Dialog not opening.",
-                                );
-                              },
+                        onTap: () => showDialog(
+                          context: context,
+                          builder: (context) => const CustomCityDialog(),
+                        ),
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 50),
                           padding: const EdgeInsets.symmetric(vertical: 12),

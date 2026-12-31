@@ -11,7 +11,6 @@ import 'package:get/get.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:salatime/helper/debug_http_client.dart';
 import 'package:http/http.dart' as http;
-import 'package:salatime/util/app_constants.dart';
 import 'dart:convert';
 
 import 'package:salatime/view/base/custom_snackbar.dart';
@@ -122,10 +121,11 @@ class NearbyMosqueController extends GetxController {
   }
 
   // Overpass API (OpenStreetMap) — free, no API key required.
-  // Mirrors tried in order when the SalaTime proxy is unreachable.
+  // Tried in order; the first one again, as it is often only briefly busy.
   static const List<String> _overpassUrls = [
     'https://overpass.openstreetmap.fr/api/interpreter',
     'https://overpass-api.de/api/interpreter',
+    'https://overpass.openstreetmap.fr/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
   ];
   static const String _overpassUserAgent =
@@ -172,9 +172,7 @@ class NearbyMosqueController extends GetxController {
     isLoading(true);
     try {
       final language = Get.locale?.languageCode ?? 'en';
-      var results = await _fromSalaTime(lat, lng, kmToRadious, language);
-      if (isClosed || generation != _searchGeneration) return;
-      results ??= await _fromOverpass(lat, lng, kmToRadious, language);
+      final results = await _fromOverpass(lat, lng, kmToRadious, language);
       if (isClosed || generation != _searchGeneration) return;
       if (results != null) {
         places.value = results;
@@ -202,50 +200,7 @@ class NearbyMosqueController extends GetxController {
     }
   }
 
-  /// SalaTime's cached OpenStreetMap proxy: one request, results already
-  /// filtered by radius, sorted and named in the app language.
-  Future<List<Map<String, dynamic>>?> _fromSalaTime(
-    double lat,
-    double lng,
-    int radiusKm,
-    String language,
-  ) async {
-    try {
-      final uri = Uri.parse('${AppConstants.BASE_URL}/api/mosques/nearby')
-          .replace(
-            queryParameters: {
-              'lat': lat.toStringAsFixed(5),
-              'lng': lng.toStringAsFixed(5),
-              'radius': '$radiusKm',
-              'lang': language,
-            },
-          );
-      final response = await _http
-          .get(uri, headers: {'Accept': 'application/json'})
-          .timeout(const Duration(seconds: 30));
-      if (response.statusCode != 200) return null;
-      final decoded = json.decode(response.body);
-      if (decoded is! Map || decoded['status'] != true) return null;
-      final mosques = decoded['mosques'];
-      if (mosques is! List) return null;
-      return [
-        for (final mosque in mosques.whereType<Map>())
-          if (mosque['lat'] is num && mosque['lng'] is num)
-            _place(
-              name: mosque['name'] as String?,
-              address: mosque['address'] as String?,
-              lat: (mosque['lat'] as num).toDouble(),
-              lng: (mosque['lng'] as num).toDouble(),
-              distance: (mosque['distance'] as num?)?.toDouble() ?? 0,
-            ),
-      ];
-    } catch (e) {
-      if (kDebugMode) print('SalaTime mosques proxy failed: $e');
-      return null;
-    }
-  }
-
-  /// Direct OpenStreetMap fallback, used only when the proxy is unreachable.
+  /// Mosques around a point, sorted by distance; null when every server fails.
   Future<List<Map<String, dynamic>>?> _fromOverpass(
     double lat,
     double lng,
@@ -268,7 +223,9 @@ class NearbyMosqueController extends GetxController {
             )
             .timeout(const Duration(seconds: 15));
         if (response.statusCode != 200) continue;
-        final elements = json.decode(response.body)['elements'];
+        final elements = json.decode(
+          utf8.decode(response.bodyBytes),
+        )['elements'];
         if (elements is! List) continue;
         final results = <Map<String, dynamic>>[];
         for (final element in elements) {

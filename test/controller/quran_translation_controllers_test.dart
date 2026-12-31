@@ -49,20 +49,21 @@ class Translations extends QuranTranslationRepository {
 
 class NoTextApi extends QuranRepo {
   NoTextApi(SharedPreferences prefs)
-    : super(
-        sharedPreferences: prefs,
-        apiClient: ApiClient(
-          appBaseUrl: 'https://example.test',
-          sharedPreferences: prefs,
-        ),
-      );
-  int textCalls = 0;
+    : super(sharedPreferences: prefs, apiClient: _NoServer(prefs));
+  int get textCalls => (apiClient as _NoServer).calls;
+}
+
+class _NoServer extends ApiClient {
+  _NoServer(SharedPreferences prefs)
+    : super(appBaseUrl: 'https://example.test', sharedPreferences: prefs);
+  int calls = 0;
   @override
-  Future<Response> getSuraDetailsRepo(
-    dynamic suraId,
-    dynamic selectedTranslatorId,
-  ) async {
-    textCalls++;
+  Future<Response> getData(
+    String uri, {
+    Map<String, dynamic>? query,
+    Map<String, String>? headers,
+  }) async {
+    calls++;
     throw StateError('Text must stay local');
   }
 }
