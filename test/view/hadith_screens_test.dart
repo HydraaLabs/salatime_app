@@ -67,8 +67,12 @@ void main() {
     expect(tester.takeException(), isNull);
 
     final category = library.topCategories.first;
-    await tester.ensureVisible(find.text(category.title));
-    await tester.pump();
+    await tester.dragUntilVisible(
+      find.text(category.title),
+      find.byType(CustomScrollView),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text(category.title));
     await settle(tester);
     expect(find.byType(HadithCategoryScreen), findsOneWidget);
@@ -159,6 +163,7 @@ void main() {
       ('fr', RouteHelper.hadithBookName, null),
       ('fr', RouteHelper.hadithDetails, 4),
       ('ur', RouteHelper.hadithDetails, 4),
+      ('ar', RouteHelper.hadithChapters, 28),
     ]) {
       await open(tester, code, route, arguments: id);
       tester.view.physicalSize = const Size(400, 2600);
