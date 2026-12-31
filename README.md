@@ -46,6 +46,12 @@ ORG_GRADLE_PROJECT_salatimePreview=true flutter run -d YOUR_DEVICE_ID
 ```
 
 This installs `net.salatime.app.preview` with separate app data.
+Quran lists, duas, the names of Allah and general settings ship with the app
+(`assets/content/reference.json`, exported from the website on 2026-12-31).
+The hadiths come from [HadithShare](https://hadithshare.com) and also ship with the
+app (`assets/hadith/`); `tool/build_hadith_assets.py` refreshes them.
+Nearby mosques come directly from OpenStreetMap.
+
 The default API is `https://salatime.net`. For an independent installation, install
 the [backend](https://github.com/HydraaLabs/salatime#installation) and supply its URL:
 
@@ -68,7 +74,6 @@ Compile-time options can be passed with `--dart-define=NAME=value`:
 | `SALATIME_ACCOUNT_API_URL` | Override the account API base URL independently |
 | `SALATIME_MAPS_API_KEY` | Your key for the optional maps/directions integration |
 | `SALATIME_SENTRY_DSN` | Your error-reporting DSN; pass an empty value to disable collection (used by iOS CI) |
-| `SALATIME_HADITH_API_KEY` | Your key for the optional Hadith integration |
 | `SALATIME_GOOGLE_IOS_ENABLED` | Set to `true` after configuring the iOS Google URL scheme/client |
 | `SALATIME_APPLE_IOS_ENABLED` | Set to `true` after configuring the Sign in with Apple entitlement |
 

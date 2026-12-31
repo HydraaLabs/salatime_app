@@ -18,7 +18,6 @@ class AnalyticsScreenCatalog {
     '/sifatName': 'names_of_allah',
     '/sifatNameDetaile': 'names_of_allah_detail',
     '/hadithChapters': 'hadith_chapters',
-    '/allHadith': 'hadith_list',
     '/hadithDetails': 'hadith_detail',
     '/hadithBookName': 'hadith_books',
     '/zakatCalculator': 'zakat_calculator',

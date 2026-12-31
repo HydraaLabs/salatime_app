@@ -16,7 +16,6 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/service/analytics/app_analytics_service.dart';
 import 'package:salatime/data/api/api_client.dart';
-import 'package:salatime/data/model/response/city_model.dart';
 import 'package:salatime/data/model/response/city_suggestion_model.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/controller/theme_controller.dart';
@@ -25,6 +24,7 @@ import 'package:salatime/helper/location_permission_coordinator.dart';
 import 'package:salatime/helper/location_auto_update_service.dart';
 import 'package:salatime/helper/local_prayer_calculator.dart';
 import 'package:salatime/helper/automatic_prayer_method.dart';
+import 'package:salatime/helper/built_in_cities.dart';
 import 'package:salatime/helper/ramadan_isha_settings.dart';
 import 'package:salatime/helper/prayer_calculation_methods.dart';
 import 'package:salatime/helper/salat_waqt_service.dart';
@@ -181,6 +181,7 @@ class PrayerTimeController extends GetxController implements GetxService {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     LocationPermission permission;
 
+    await BuiltInCities.addMissingCoordinates(prefs);
     // A manually searched city with saved coordinates does not need GPS:
     // prayer times are computed for those coordinates instead.
     final savedManualCity = prefs.getString(AppConstants.saveCityName);
@@ -888,6 +889,7 @@ class PrayerTimeController extends GetxController implements GetxService {
   Future<Map<String, dynamic>?> _restoreConfiguredTemplate(
     SharedPreferences prefs,
   ) async {
+    await BuiltInCities.addMissingCoordinates(prefs);
     final useAutomaticLocation =
         prefs.getBool(LocationAutoUpdateService.enabledKey) ?? false;
     final manual =
@@ -1008,6 +1010,7 @@ class PrayerTimeController extends GetxController implements GetxService {
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
+      await BuiltInCities.addMissingCoordinates(prefs);
       // A manually selected city that has saved coordinates (from the online
       // city search) is sent in "automatic" mode with the city coordinates,
       // so prayer times are computed on the fly for that exact location.
@@ -1201,7 +1204,6 @@ class PrayerTimeController extends GetxController implements GetxService {
   }
 
   RxBool isCityListLoading = false.obs;
-  CityesModel? cityModelData;
 
   // Online city search (Nominatim / OpenStreetMap)
   RxList<CitySuggestionModel> citySuggestions = <CitySuggestionModel>[].obs;
@@ -1267,26 +1269,6 @@ class PrayerTimeController extends GetxController implements GetxService {
       if (!isClosed && generation == _citySearchGeneration) {
         isCityListLoading(false);
       }
-    }
-  }
-
-  Future<void> cityCategoryListData() async {
-    try {
-      isCityListLoading(true);
-      update();
-
-      final response = await apiClient.getData(AppConstants.CITY_LIST);
-
-      if (response.statusCode == 200) {
-        cityModelData = CityesModel.fromJson(response.body);
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print("Error fetching data: $e");
-      }
-    } finally {
-      isCityListLoading(false);
-      update();
     }
   }
 

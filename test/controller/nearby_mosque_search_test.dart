@@ -60,54 +60,31 @@ void main() {
     return controller;
   }
 
-  final proxyBody = jsonEncode({
-    'status': true,
-    'source': 'cache',
-    'mosques': [
-      {
-        'name': 'Masjid Nour',
-        'address': null,
-        'lat': 33.996,
-        'lng': -5.0265,
-        'distance': 330,
-      },
-      {
-        'name': null,
-        'address': 'Rue 1 Fès',
-        'lat': 34.005,
-        'lng': -5.03,
-        'distance': 1110,
-      },
-    ],
-  });
   final overpassBody = jsonEncode({
     'elements': [
       {
         'type': 'node',
         'lat': 33.996,
         'lon': -5.0265,
-        'tags': {'name': 'Masjid Nour'},
+        'tags': {'name': 'مسجد النور', 'name:fr': 'Masjid Nour'},
+      },
+      {
+        'type': 'way',
+        'center': {'lat': 34.005, 'lon': -5.03},
+        'tags': {'addr:street': 'Rue 1', 'addr:city': 'Fès'},
       },
     ],
   });
 
-  testWidgets('the SalaTime proxy is used first and its results are saved', (
+  testWidgets('OpenStreetMap is queried directly and results are saved', (
     tester,
   ) async {
     final controller = await search(
       tester,
-      (_) async => http.Response(proxyBody, 200),
+      (_) async => http.Response.bytes(utf8.encode(overpassBody), 200),
     );
-    expect(requests, hasLength(1));
-    final url = requests.single.url;
-    expect(url.path, '/api/mosques/nearby');
-    expect(url.queryParameters, {
-      'lat': '33.99500',
-      'lng': '-5.03000',
-      'radius': '2',
-      'lang': 'fr',
-    });
-    expect(requests.single.headers['Accept'], 'application/json');
+    expect(requests.map((r) => r.url.host), ['overpass.openstreetmap.fr']);
+    expect(requests.single.bodyFields['data'], contains('around:2000,'));
     expect(controller.places.map((p) => p['name']), ['Masjid Nour', 'Mosquée']);
     expect(controller.places.map((p) => p['vicinity']), ['--', 'Rue 1 Fès']);
     expect(controller.places.first['geometry'], {
@@ -119,31 +96,35 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('OpenStreetMap is queried directly when the proxy fails', (
-    tester,
-  ) async {
+  testWidgets('a busy server is followed by the next one', (tester) async {
     final controller = await search(tester, (request) async {
-      if (request.url.host == 'salatime.net') return http.Response('', 503);
-      return http.Response(overpassBody, 200);
+      if (request.url.host == 'overpass.openstreetmap.fr') {
+        return http.Response('', 503);
+      }
+      return http.Response.bytes(utf8.encode(overpassBody), 200);
     });
     expect(requests.map((r) => r.url.host), [
-      'salatime.net',
       'overpass.openstreetmap.fr',
+      'overpass-api.de',
     ]);
-    expect(controller.places.map((p) => p['name']), ['Masjid Nour']);
+    expect(controller.places, hasLength(2));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('saved results are shown when every source fails', (
     tester,
   ) async {
-    await search(tester, (_) async => http.Response(proxyBody, 200));
+    await search(
+      tester,
+      (_) async => http.Response.bytes(utf8.encode(overpassBody), 200),
+    );
     requests.clear();
     final controller = await search(
       tester,
       (_) async => http.Response('busy', 502),
     );
-    expect(requests, hasLength(4)); // proxy + three OpenStreetMap servers
+    expect(requests, hasLength(4));
+    expect(requests.map((r) => r.url.host), isNot(contains('salatime.net')));
     expect(controller.places.map((p) => p['name']), ['Masjid Nour', 'Mosquée']);
     expect(notices, ['info: Résultats enregistrés']);
     await tester.pump(const Duration(seconds: 10));
@@ -153,7 +134,10 @@ void main() {
   testWidgets('a wider search than the saved one is not answered from it', (
     tester,
   ) async {
-    await search(tester, (_) async => http.Response(proxyBody, 200));
+    await search(
+      tester,
+      (_) async => http.Response.bytes(utf8.encode(overpassBody), 200),
+    );
     final controller = await search(
       tester,
       (_) async => http.Response('busy', 502),

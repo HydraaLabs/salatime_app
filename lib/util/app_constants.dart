@@ -14,10 +14,6 @@ class AppConstants {
   );
 
   // API's and API Kay's
-  @Deprecated(
-    'hadithapi.com n\'est plus utilisé — hadiths via CDN jsDelivr (fawazahmed0/hadith-api), voir HadithController',
-  )
-  static const String HADITH_BASE_URL = 'https://www.hadithapi.com/public';
   static const String NEARBY_MOSQUE_URL =
       'https://maps.googleapis.com/maps/api/place/nearbysearch';
   // mp3quran.net API (récitateurs + récitations audio du Coran)
@@ -44,12 +40,6 @@ class AppConstants {
   static const String WALLPAPER_LIST = "/api/wallpapers";
 
   //others key
-  @Deprecated(
-    'Clé démo hadithapi.com invalide (401) — plus nécessaire avec le CDN jsDelivr',
-  )
-  static const String HADITH_API_KEY = String.fromEnvironment(
-    'SALATIME_HADITH_API_KEY',
-  );
   static const String MAPS_API_KEY = String.fromEnvironment(
     'SALATIME_MAPS_API_KEY',
   );

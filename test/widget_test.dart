@@ -21,7 +21,6 @@ import 'package:salatime/helper/translator_helper.dart';
 import 'package:salatime/service/first_launch_setup_service.dart';
 import 'package:salatime/util/app_constants.dart';
 import 'package:salatime/theme/brand_colors.dart';
-import 'package:salatime/view/screens/home/modern/widget/modern_daily_hadith_card.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_next_prayer_card.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_prayer_dashboard.dart';
 import 'package:salatime/view/screens/onboarding/first_launch_setup_screen.dart';
@@ -90,9 +89,9 @@ void main() {
         'theme_mode_auto_desc',
         'theme_mode_light',
         'theme_mode_dark',
-        'daily_hadith_1',
-        'daily_hadith_2',
-        'daily_hadith_3',
+        'hadith_of_the_day_title',
+        'hadith_intro_prophet',
+        'hadith_explanation',
         'onboarding_welcome_title',
         'onboarding_welcome_body',
         'onboarding_language_label',
@@ -483,21 +482,6 @@ void main() {
         sunset: '7:52 PM',
       ),
       isFalse,
-    );
-  });
-
-  test('daily hadith selection is stable for a day and rotates', () {
-    final morning = DateTime(2026, 9, 6, 8);
-    final evening = DateTime(2026, 9, 6, 22);
-    final tomorrow = DateTime(2026, 9, 7, 8);
-
-    expect(
-      ModernDailyHadithCard.indexForDate(morning),
-      ModernDailyHadithCard.indexForDate(evening),
-    );
-    expect(
-      ModernDailyHadithCard.indexForDate(tomorrow),
-      isNot(ModernDailyHadithCard.indexForDate(morning)),
     );
   });
 

@@ -3,7 +3,7 @@
 import 'package:get/get_connect/http/src/response/response.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/data/api/api_client.dart';
-import 'package:salatime/util/app_constants.dart';
+import 'package:salatime/data/reference_content.dart';
 
 class DuaRepo {
   ApiClient apiClient;
@@ -11,10 +11,10 @@ class DuaRepo {
   DuaRepo({required this.sharedPreferences, required this.apiClient});
 
   Future<Response> getDuaListRepo() async {
-    return await apiClient.getData(AppConstants.DUA_LIST);
+    return ReferenceContent.duas();
   }
 
   Future<Response> getDuaDetailsRepo(duaId) async {
-    return await apiClient.getData(AppConstants.DUA_DETAILES + duaId);
+    return ReferenceContent.dua(duaId);
   }
 }

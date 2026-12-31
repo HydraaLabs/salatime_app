@@ -77,8 +77,6 @@ class _Controller extends PrayerTimeController {
   @override
   Future<void> getLocation() async {}
   @override
-  Future<void> cityCategoryListData() async {}
-  @override
   Future<void> refreshConfiguredPrayerTime() async {}
   @override
   Future<PrayerTimeModel?> fetchPrayerTime({

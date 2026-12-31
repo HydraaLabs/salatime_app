@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/data/model/response/juz_list_model.dart';
 import 'package:salatime/data/model/response/sifat_name_details_model.dart';
 import 'package:salatime/data/model/response/sifat_name_list_model.dart';
@@ -91,13 +90,7 @@ class QuranController extends GetxController implements GetxService {
   Future<void> fetchSuraListData({String? translatorId}) async {
     try {
       isSuraListLoading(true);
-      final prefs = await SharedPreferences.getInstance();
-      var selectedTranslatorId =
-          translatorId ?? prefs.getString('selectedTranslatorId') ?? 1;
-
-      final response = await quranRepo.getSuraListRepo(
-        selectedTranslatorId.toString(),
-      );
+      final response = await quranRepo.getSuraListRepo();
 
       if (response.statusCode == 200) {
         suraListApiData = SuraListModel.fromJson(response.body);
@@ -169,13 +162,7 @@ class QuranController extends GetxController implements GetxService {
   Future<void> fetchJuzListData({String? translatorId}) async {
     try {
       isJuzListLoading(true);
-      final prefs = await SharedPreferences.getInstance();
-      var selectedTranslatorId =
-          translatorId ?? prefs.getString('selectedTranslatorId') ?? 1;
-
-      final response = await quranRepo.getJuzListRepo(
-        selectedTranslatorId.toString(),
-      );
+      final response = await quranRepo.getJuzListRepo();
 
       if (response.statusCode == 200) {
         juzListApiData = JuzListModel.fromJson(response.body);
