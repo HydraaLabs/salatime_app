@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:salatime/controller/hadith_controller.dart';
 import 'package:salatime/controller/localization_controller.dart';
 import 'package:salatime/controller/nearby_mosque_controller.dart';
 import 'package:salatime/controller/offline_quran_controller.dart';
@@ -21,6 +20,7 @@ import 'package:salatime/main.dart' as app;
 import 'package:salatime/service/reading/reading_progress_service.dart';
 import 'package:salatime/util/app_constants.dart';
 import 'package:salatime/view/base/bottom_navbar.dart';
+import 'package:salatime/view/screens/hadith/widget/hadith_card.dart';
 import 'package:salatime/view/screens/dhikr/dhikr_screen.dart';
 import 'package:salatime/view/screens/home/modern/modern_home_screen.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_quran_reading_card.dart';
@@ -195,26 +195,11 @@ void main() {
 
       for (final entry in _locales.entries) {
         await _language(tester, entry.value);
-        // A new controller represents opening this screen in a fresh language;
-        // never reuse another language's in-memory CDN edition cache.
-        if (Get.isRegistered<HadithController>()) {
-          await Get.delete<HadithController>(force: true);
-        }
-        Get.toNamed<void>(
-          RouteHelper.hadithChapters,
-          arguments: ['bukhari', 'Sahih al Bukhari'],
-        );
+        Get.toNamed<void>(RouteHelper.hadithBookName);
         await _waitFor(
           tester,
-          () =>
-              Get.isRegistered<HadithController>() &&
-              !Get.find<HadithController>().isLoadingHadithChapter.value &&
-              (Get.find<HadithController>()
-                      .hadithChapterModel
-                      ?.chapters
-                      ?.isNotEmpty ??
-                  false),
-          seconds: 150,
+          () => find.byType(HadithListItem).evaluate().isNotEmpty,
+          seconds: 60,
         );
         await _capture(tester, '${entry.key}/06-hadith-chapters');
         await _back(tester);

@@ -9,10 +9,9 @@ import 'package:salatime/view/screens/dhikr/local%20stroge%20dhikr/local_dhikr_a
 import 'package:salatime/view/screens/dua/api%20dua/api_dua_view_screen.dart';
 import 'package:salatime/view/screens/dua/dua_screen.dart';
 import 'package:salatime/view/screens/dua/local%20stroge%20dua/local_dhikr_add_screen.dart';
-import 'package:salatime/view/screens/hadith/all_hadith_screen.dart';
-import 'package:salatime/view/screens/hadith/hadis_book_name_screen.dart';
-import 'package:salatime/view/screens/hadith/hadith_chapters_screen.dart';
+import 'package:salatime/view/screens/hadith/hadith_category_screen.dart';
 import 'package:salatime/view/screens/hadith/hadith_details_screen.dart';
+import 'package:salatime/view/screens/hadith/hadith_home_screen.dart';
 import 'package:salatime/view/screens/home/home_screen.dart';
 import 'package:salatime/view/screens/location/background_location_screen.dart';
 import 'package:salatime/view/screens/nearby_mosque/nearby_mosque_screen.dart';
@@ -42,7 +41,6 @@ class RouteHelper {
   static String sifatName = "/sifatName";
   static String sifatNameDetaile = "/sifatNameDetaile";
   static String hadithChapters = "/hadithChapters";
-  static String allHadith = "/allHadith";
   static String hadithDetails = "/hadithDetails";
   static String hadithBookName = "/hadithBookName";
   static String zakatCalculator = "/zakatCalculator";
@@ -68,7 +66,6 @@ class RouteHelper {
   static String getSifatNameRoute() => sifatName;
   static String getSifatNameDetaileRoute() => sifatNameDetaile;
   static String getHadithChaptersRoute() => hadithChapters;
-  static String getAllHadithRoute() => allHadith;
   static String getHadithDetailsRoute() => hadithDetails;
   static String getHadithBookNameRoute() => hadithBookName;
   static String getZakatCalculatorPageRoute() => zakatCalculator;
@@ -149,22 +146,17 @@ class RouteHelper {
     ),
     GetPage(
       name: hadithChapters,
-      page: () => const HadithChaptersScreen(appBackButton: true),
-      transition: Transition.cupertinoDialog,
-    ),
-    GetPage(
-      name: allHadith,
-      page: () => const AllHadithScreen(appBackButton: true),
+      page: () => const HadithCategoryScreen(appBackButton: true),
       transition: Transition.cupertinoDialog,
     ),
     GetPage(
       name: hadithDetails,
-      page: () => HadithDetailsScreen(appBackButton: true),
+      page: () => const HadithDetailsScreen(appBackButton: true),
       transition: Transition.cupertinoDialog,
     ),
     GetPage(
       name: hadithBookName,
-      page: () => HadisBookNameScreen(appBackButton: true),
+      page: () => const HadithHomeScreen(appBackButton: true),
       transition: Transition.cupertinoDialog,
     ),
     GetPage(

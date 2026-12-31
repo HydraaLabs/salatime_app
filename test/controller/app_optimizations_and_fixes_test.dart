@@ -4,10 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:salatime/controller/dhikr_controller.dart';
 import 'package:salatime/controller/dua_controller.dart';
-import 'package:salatime/controller/hadith_controller.dart';
 import 'package:salatime/controller/home_layout_controller.dart';
 import 'package:salatime/controller/internet_check_controller.dart';
 import 'package:salatime/controller/nearby_mosque_controller.dart';
@@ -59,66 +57,6 @@ void main() {
         http.Response(jsonEncode({'errors': []}), 400),
       );
       expect(emptyErrors.statusCode, 400);
-    },
-  );
-
-  test(
-    'HadithController avoids duplicate Arabic downloads and isolates cache by language',
-    () async {
-      final requestedUrls = <String>[];
-      final mockClient = MockClient((request) async {
-        requestedUrls.add(request.url.path);
-        final isArabic = request.url.path.contains('ara-');
-        final isFrench = request.url.path.contains('fra-');
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode({
-              'metadata': {
-                'sections': {
-                  '1': isArabic
-                      ? 'بدء الوحي'
-                      : isFrench
-                      ? 'La Révélation'
-                      : 'Revelation',
-                },
-              },
-              'hadiths': [
-                {
-                  'hadithnumber': 1,
-                  'text': isArabic
-                      ? 'إنما الأعمال بالنيات'
-                      : 'Actions by intention',
-                  'reference': {'book': 1, 'hadith': 1},
-                },
-              ],
-            }),
-          ),
-          200,
-          headers: const {'content-type': 'application/json; charset=utf-8'},
-        );
-      });
-
-      final controller = HadithController(httpClient: mockClient);
-
-      // In Arabic, only ara-bukhari should be fetched (once, not twice).
-      Get.locale = const Locale('ar');
-      await controller.getHadithBookChaptersData('bukhari');
-      expect(requestedUrls, hasLength(1));
-      expect(requestedUrls.single, endsWith('/ara-bukhari.min.json'));
-      expect(
-        controller.hadithChapterModel?.chapters?.single.chapterEnglish,
-        'بدء الوحي',
-      );
-
-      // Switching to French must fetch fra-bukhari instead of reusing Arabic cache.
-      requestedUrls.clear();
-      Get.locale = const Locale('fr');
-      await controller.getHadithBookChaptersData('bukhari');
-      expect(requestedUrls, hasLength(2));
-      expect(
-        controller.hadithChapterModel?.chapters?.single.chapterEnglish,
-        'La Révélation',
-      );
     },
   );
 

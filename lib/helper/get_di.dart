@@ -7,7 +7,6 @@ import 'package:salatime/controller/bookmark_controller.dart';
 import 'package:salatime/controller/category_controller.dart';
 import 'package:salatime/controller/dhikr_controller.dart';
 import 'package:salatime/controller/dua_controller.dart';
-import 'package:salatime/controller/hadith_controller.dart';
 import 'package:salatime/controller/home_layout_controller.dart';
 import 'package:salatime/controller/internet_check_controller.dart';
 import 'package:salatime/controller/localization_controller.dart';
@@ -90,7 +89,6 @@ Future<Map<String, Map<String, String>>> init() async {
 
   // old controller
   Get.lazyPut(() => ThemeController(sharedPreferences: Get.find()));
-  Get.lazyPut(() => HadithController());
   Get.lazyPut(() => NearbyMosqueController());
   Get.lazyPut(
     () => SettingsController(quranSettingRepo: Get.find()),
