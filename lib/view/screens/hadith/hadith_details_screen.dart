@@ -129,6 +129,7 @@ class _HadithDetailsState extends State<_HadithDetails> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     final style = hadithTextStyle(language);
     final category = hadith.categoryIds.isEmpty
         ? null
@@ -229,8 +230,10 @@ class _HadithDetailsState extends State<_HadithDetails> {
                 _chip(
                   '${'hadith_grade'.tr} : ${hadith.gradeLabel}',
                   switch (hadith.grade) {
-                    HadithGrade.sahih => const Color(0xFF1F8A5B),
-                    HadithGrade.hasan => const Color(0xFFB07A12),
+                    HadithGrade.sahih =>
+                      dark ? const Color(0xFF5FD39B) : const Color(0xFF1F8A5B),
+                    HadithGrade.hasan =>
+                      dark ? const Color(0xFFE6B54A) : const Color(0xFFB07A12),
                     HadithGrade.other => theme.hintColor,
                   },
                 ),
