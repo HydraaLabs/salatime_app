@@ -9,6 +9,7 @@
 *.lock
 !pubspec.lock
 *.bin
+!/assets/**/*.bin
 *.savlive
 *.cxX
 .DS_Store
