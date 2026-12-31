@@ -6,17 +6,17 @@ on:
       version:
         description: App Store version matching pubspec.yaml
         required: true
-        default: '1.0.40'
+        default: '1.0.41'
         type: string
       previous_version:
         description: Previous public App Store version used to preserve metadata
         required: true
-        default: '1.0.39'
+        default: '1.0.40'
         type: string
       build_number:
         description: Unique CFBundleVersion for this upload
         required: true
-        default: '50'
+        default: '51'
         type: string
       upload_to_testflight:
         description: Upload the validated IPA to App Store Connect
@@ -69,6 +69,7 @@ jobs:
           python3 tool/ios_release.py preflight
           python3 tool/ios_release.py self-test
           python3 tool/ios_store_submission.py --self-test
+          python3 tool/ios_app_profile.py --self-test
           python3 tool/test_configure_ios_analytics.py
           python3 tool/check_analytics_native_privacy.py
           ruby -e 'require "xcodeproj"; puts "xcodeproj #{Xcodeproj::VERSION}"'
@@ -82,6 +83,13 @@ jobs:
           python3 tool/ios_store_submission.py --preflight --for-upload \
             --version="$STORE_VERSION" --previous-version="$PREVIOUS_STORE_VERSION" --build-number="$RELEASE_BUILD_NUMBER" \
             --receipt=build/ios/app-store-preflight.json
+      - name: Get the app profile with iCloud from Apple
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          IOS_WIDGET_PROFILE_BASE64: ${{ secrets.IOS_WIDGET_PROFILE_BASE64 }}
+        run: python3 tool/ios_app_profile.py --output="$RUNNER_TEMP/salatime-app-profile"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.41.8'
@@ -112,10 +120,9 @@ jobs:
         env:
           IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
           IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
-          IOS_APP_PROFILE_BASE64: ${{ secrets.IOS_APP_PROFILE_BASE64 }}
           IOS_WIDGET_PROFILE_BASE64: ${{ secrets.IOS_WIDGET_PROFILE_BASE64 }}
         run: |
-          python3 tool/ios_release.py prepare
+          IOS_APP_PROFILE_BASE64="$(cat "$RUNNER_TEMP/salatime-app-profile")" python3 tool/ios_release.py prepare
           ruby tool/ios_release_signing.rb "$RUNNER_TEMP/salatime-ios-signing/state.json"
       - name: Build signed App Store archive and IPA
         run: |
@@ -175,7 +182,9 @@ jobs:
           retention-days: 7
       - name: Remove signing material
         if: always()
-        run: python3 tool/ios_release.py cleanup
+        run: |
+          rm -f "$RUNNER_TEMP/salatime-app-profile"
+          python3 tool/ios_release.py cleanup
   submit-existing:
     if: github.event_name == 'workflow_dispatch' && inputs.resume_submission
     runs-on: ubuntu-24.04
