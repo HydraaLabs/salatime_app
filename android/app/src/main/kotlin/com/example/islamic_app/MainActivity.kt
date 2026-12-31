@@ -16,8 +16,6 @@ class MainActivity : AudioServiceFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Versions up to 1.0.40 kept a sign-in token here.
-        listOf("salatime_auth", "FlutterSecureKeyStorage:salatime_auth").forEach(::deleteSharedPreferences)
     }
 
     private val adhanVolumeKeys = AdhanVolumeKeyDispatcher(SalaTimeAdhanService::stopFromVolumeKey)

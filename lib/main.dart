@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:salatime/service/account_recovery.dart';
 import 'package:salatime/service/cloud/phone_cloud_backup.dart';
 import 'package:salatime/service/reading/reading_progress_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -79,6 +80,8 @@ Future<void> _bootstrapApp() async {
   // Backup failures never block offline prayer times or onboarding.
   unawaited(PhoneCloudBackup.instance.initialize().catchError((_) {}));
   unawaited(ReadingProgressService.instance.initialize().catchError((_) {}));
+  // Phones still signed in to a former account, once.
+  unawaited(AccountRecovery.instance.recoverSignedInPhone().catchError((_) {}));
 }
 
 class MyApp extends StatelessWidget {

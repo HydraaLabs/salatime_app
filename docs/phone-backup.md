@@ -22,5 +22,16 @@ personal sound file, no system permission.
 Version 1.0.40 and earlier kept one document per account
 (`reading_progress_v1_*`). The first launch merges the guest document and that of
 the account still signed in. When nobody is signed in, every document found on the
-phone is merged. The old documents are left untouched. Readings that were only on
-the server, never synchronized to this phone, are not recovered.
+phone is merged. The old documents are left untouched.
+
+`AccountRecovery` brings back what is only on the server. It is the only code that
+calls salatime.net:
+
+- A phone still signed in pulls its readings once, at launch, then signs out.
+- **Settings > Backup > Recover a former account** takes the email address with the
+  password or a code received by email, brings back readings and settings, then signs
+  out. Accounts opened with Google or Apple use the code, which needs the matching
+  change on the server (`AuthController::forgotPassword`).
+
+Apple accounts with a hidden address can only use the first way. Delete this class,
+its screen and `flutter_secure_storage` when the server stops.

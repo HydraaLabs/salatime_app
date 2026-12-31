@@ -806,5 +806,21 @@
   "hadith_language_note": "Terjemahan hadis belum tersedia dalam bahasa Melayu. Teks dipaparkan dalam bahasa Indonesia.",
   "backup_title": "Sandaran",
   "backup_icloud": "Bacaan dan tetapan anda disimpan pada iPhone ini dan dalam iCloud anda. Akaun tidak diperlukan.",
-  "backup_google": "Bacaan dan tetapan anda disimpan pada telefon ini. Sandaran Google, jika dihidupkan dalam tetapan telefon, memulihkannya pada telefon baharu. Akaun tidak diperlukan."
+  "backup_google": "Bacaan dan tetapan anda disimpan pada telefon ini. Sandaran Google, jika dihidupkan dalam tetapan telefon, memulihkannya pada telefon baharu. Akaun tidak diperlukan.",
+  "recovery_title": "Pulihkan akaun lama",
+  "recovery_hint": "SalaTime tidak lagi memerlukan akaun. Jika anda pernah memilikinya, kembalikan bacaan dan tetapannya ke telefon ini, sekali sahaja. Tetapan pada telefon ini akan diganti. Jika anda log masuk dengan Google atau Apple, minta kod melalui e-mel.",
+  "recovery_action": "Pulihkan data saya",
+  "recovery_get_code": "Dapatkan kod melalui e-mel",
+  "recovery_done": "Bacaan dan tetapan anda telah kembali ke telefon ini.",
+  "recovery_email": "Alamat e-mel",
+  "recovery_password": "Kata laluan",
+  "recovery_code": "Kod e-mel 6 digit",
+  "recovery_code_sent": "Jika akaun wujud, kod pemulihan telah dihantar.",
+  "recovery_invalid_email": "Masukkan e-mel yang sah.",
+  "recovery_invalid_credentials": "E-mel atau kata laluan salah.",
+  "recovery_invalid_code": "Masukkan kod 6 digit.",
+  "recovery_code_expired": "Kod tidak sah atau tamat tempoh. Minta kod baharu.",
+  "recovery_network": "Sambungan gagal. Semak Internet dan cuba lagi.",
+  "recovery_unavailable": "Perkhidmatan akaun tidak tersedia buat sementara waktu.",
+  "recovery_too_many": "Terlalu banyak percubaan. Tunggu sebelum mencuba lagi."
 }

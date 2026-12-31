@@ -805,5 +805,21 @@
   "hadith_same_category": "Hadis dalam kategori yang sama",
   "backup_title": "Cadangan",
   "backup_icloud": "Bacaan dan pengaturan Anda tersimpan di iPhone ini dan di iCloud Anda. Tidak perlu akun.",
-  "backup_google": "Bacaan dan pengaturan Anda tersimpan di ponsel ini. Cadangan Google, jika aktif di pengaturan ponsel, memulihkannya di ponsel baru. Tidak perlu akun."
+  "backup_google": "Bacaan dan pengaturan Anda tersimpan di ponsel ini. Cadangan Google, jika aktif di pengaturan ponsel, memulihkannya di ponsel baru. Tidak perlu akun.",
+  "recovery_title": "Pulihkan akun lama",
+  "recovery_hint": "SalaTime tidak lagi memerlukan akun. Jika Anda pernah memilikinya, kembalikan bacaan dan pengaturannya ke ponsel ini, sekali saja. Pengaturan di ponsel ini akan diganti. Jika Anda masuk dengan Google atau Apple, minta kode melalui email.",
+  "recovery_action": "Pulihkan data saya",
+  "recovery_get_code": "Dapatkan kode melalui email",
+  "recovery_done": "Bacaan dan pengaturan Anda sudah kembali di ponsel ini.",
+  "recovery_email": "Alamat email",
+  "recovery_password": "Kata sandi",
+  "recovery_code": "Kode email 6 digit",
+  "recovery_code_sent": "Jika akun ada, kode pemulihan telah dikirim.",
+  "recovery_invalid_email": "Masukkan email yang valid.",
+  "recovery_invalid_credentials": "Email atau kata sandi salah.",
+  "recovery_invalid_code": "Masukkan kode 6 digit.",
+  "recovery_code_expired": "Kode tidak valid atau kedaluwarsa. Minta kode baru.",
+  "recovery_network": "Koneksi gagal. Periksa internet dan coba lagi.",
+  "recovery_unavailable": "Layanan akun sementara tidak tersedia.",
+  "recovery_too_many": "Terlalu banyak percobaan. Tunggu sebelum mencoba lagi."
 }

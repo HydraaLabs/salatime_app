@@ -877,5 +877,21 @@
   "hadith_same_category": "Hadiths in the same category",
   "backup_title": "Backup",
   "backup_icloud": "Your readings and settings stay on this iPhone and in your iCloud. No account needed.",
-  "backup_google": "Your readings and settings stay on this phone. Google’s backup, if it is on in your phone’s settings, restores them on a new phone. No account needed."
+  "backup_google": "Your readings and settings stay on this phone. Google’s backup, if it is on in your phone’s settings, restores them on a new phone. No account needed.",
+  "recovery_title": "Recover a former account",
+  "recovery_hint": "SalaTime no longer needs an account. If you had one, bring its readings and settings back to this phone, once. The settings on this phone are replaced. If you signed in with Google or Apple, ask for a code by email.",
+  "recovery_action": "Recover my data",
+  "recovery_get_code": "Get a code by email",
+  "recovery_done": "Your readings and settings are back on this phone.",
+  "recovery_email": "Email address",
+  "recovery_password": "Password",
+  "recovery_code": "6-digit email code",
+  "recovery_code_sent": "If this account exists, a recovery code has been sent.",
+  "recovery_invalid_email": "Enter a valid email address.",
+  "recovery_invalid_credentials": "Incorrect email or password.",
+  "recovery_invalid_code": "Enter the 6-digit code.",
+  "recovery_code_expired": "This code is invalid or expired. Request another one.",
+  "recovery_network": "Connection failed. Check your internet connection and try again.",
+  "recovery_unavailable": "The account service is temporarily unavailable.",
+  "recovery_too_many": "Too many attempts. Please wait before trying again."
 }

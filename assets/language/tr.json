@@ -805,5 +805,21 @@
   "hadith_same_category": "Aynı kategorideki hadisler",
   "backup_title": "Yedekleme",
   "backup_icloud": "Okumalarınız ve ayarlarınız bu iPhone’da ve iCloud’unuzda saklanır. Hesap gerekmez.",
-  "backup_google": "Okumalarınız ve ayarlarınız bu telefonda saklanır. Telefon ayarlarında açıksa Google yedeklemesi bunları yeni telefonda geri yükler. Hesap gerekmez."
+  "backup_google": "Okumalarınız ve ayarlarınız bu telefonda saklanır. Telefon ayarlarında açıksa Google yedeklemesi bunları yeni telefonda geri yükler. Hesap gerekmez.",
+  "recovery_title": "Eski bir hesabı geri getir",
+  "recovery_hint": "SalaTime artık hesap gerektirmiyor. Bir hesabınız vardıysa okumalarını ve ayarlarını bir kez bu telefona getirin. Bu telefondaki ayarlar değiştirilir. Google veya Apple ile giriş yaptıysanız e-posta ile kod isteyin.",
+  "recovery_action": "Verilerimi geri getir",
+  "recovery_get_code": "E-posta ile kod al",
+  "recovery_done": "Okumalarınız ve ayarlarınız bu telefona geri geldi.",
+  "recovery_email": "E-posta adresi",
+  "recovery_password": "Parola",
+  "recovery_code": "E-posta ile gelen 6 haneli kod",
+  "recovery_code_sent": "Bu hesap varsa kurtarma kodu gönderildi.",
+  "recovery_invalid_email": "Geçerli bir e-posta girin.",
+  "recovery_invalid_credentials": "E-posta veya parola yanlış.",
+  "recovery_invalid_code": "6 haneli kodu girin.",
+  "recovery_code_expired": "Kod geçersiz veya süresi dolmuş. Yeni kod isteyin.",
+  "recovery_network": "Bağlantı başarısız. İnterneti kontrol edip tekrar deneyin.",
+  "recovery_unavailable": "Hesap hizmeti geçici olarak kullanılamıyor.",
+  "recovery_too_many": "Çok fazla deneme. Yeniden denemeden önce bekleyin."
 }

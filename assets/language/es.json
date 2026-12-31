@@ -810,5 +810,21 @@
   "hadith_same_category": "Hadices de la misma categoría",
   "backup_title": "Copia de seguridad",
   "backup_icloud": "Tus lecturas y ajustes se guardan en este iPhone y en tu iCloud. No hace falta una cuenta.",
-  "backup_google": "Tus lecturas y ajustes se guardan en este teléfono. La copia de seguridad de Google, si está activada en los ajustes del teléfono, los restaura en un teléfono nuevo. No hace falta una cuenta."
+  "backup_google": "Tus lecturas y ajustes se guardan en este teléfono. La copia de seguridad de Google, si está activada en los ajustes del teléfono, los restaura en un teléfono nuevo. No hace falta una cuenta.",
+  "recovery_title": "Recuperar una cuenta anterior",
+  "recovery_hint": "SalaTime ya no necesita una cuenta. Si tenía una, recupere una sola vez sus lecturas y ajustes en este teléfono. Los ajustes de este teléfono se reemplazarán. Si usaba Google o Apple, pida un código por correo electrónico.",
+  "recovery_action": "Recuperar mis datos",
+  "recovery_get_code": "Recibir un código por correo",
+  "recovery_done": "Sus lecturas y ajustes han vuelto a este teléfono.",
+  "recovery_email": "Correo electrónico",
+  "recovery_password": "Contraseña",
+  "recovery_code": "Código de correo de 6 dígitos",
+  "recovery_code_sent": "Si la cuenta existe, se ha enviado un código de recuperación.",
+  "recovery_invalid_email": "Introduce un correo válido.",
+  "recovery_invalid_credentials": "Correo o contraseña incorrectos.",
+  "recovery_invalid_code": "Introduce el código de 6 dígitos.",
+  "recovery_code_expired": "Código inválido o caducado. Solicita otro.",
+  "recovery_network": "Error de conexión. Revisa Internet e inténtalo de nuevo.",
+  "recovery_unavailable": "El servicio de cuentas no está disponible temporalmente.",
+  "recovery_too_many": "Demasiados intentos. Espera antes de volver a intentarlo."
 }

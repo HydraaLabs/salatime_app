@@ -868,5 +868,21 @@
   "hadith_same_category": "Hadiths de la même catégorie",
   "backup_title": "Sauvegarde",
   "backup_icloud": "Vos lectures et vos réglages restent sur cet iPhone et dans votre iCloud. Aucun compte n’est nécessaire.",
-  "backup_google": "Vos lectures et vos réglages restent sur ce téléphone. La sauvegarde Google, si elle est activée dans les réglages du téléphone, les restaure sur un nouveau téléphone. Aucun compte n’est nécessaire."
+  "backup_google": "Vos lectures et vos réglages restent sur ce téléphone. La sauvegarde Google, si elle est activée dans les réglages du téléphone, les restaure sur un nouveau téléphone. Aucun compte n’est nécessaire.",
+  "recovery_title": "Retrouver un ancien compte",
+  "recovery_hint": "SalaTime n’a plus besoin de compte. Si vous en aviez un, ramenez une seule fois ses lectures et ses réglages sur ce téléphone. Les réglages de ce téléphone seront remplacés. Si vous utilisiez Google ou Apple, demandez un code par email.",
+  "recovery_action": "Récupérer mes données",
+  "recovery_get_code": "Recevoir un code par email",
+  "recovery_done": "Vos lectures et vos réglages sont de retour sur ce téléphone.",
+  "recovery_email": "Adresse email",
+  "recovery_password": "Mot de passe",
+  "recovery_code": "Code reçu par email (6 chiffres)",
+  "recovery_code_sent": "Si ce compte existe, un code de récupération a été envoyé.",
+  "recovery_invalid_email": "Saisissez une adresse email valide.",
+  "recovery_invalid_credentials": "Adresse email ou mot de passe incorrect.",
+  "recovery_invalid_code": "Saisissez le code à 6 chiffres.",
+  "recovery_code_expired": "Ce code est invalide ou expiré. Demandez-en un nouveau.",
+  "recovery_network": "Connexion impossible. Vérifiez Internet et réessayez.",
+  "recovery_unavailable": "Le service de compte est momentanément indisponible.",
+  "recovery_too_many": "Trop de tentatives. Patientez avant de réessayer."
 }

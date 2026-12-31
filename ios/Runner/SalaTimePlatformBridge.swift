@@ -59,7 +59,6 @@ final class SalaTimePlatformBridge: NSObject, UIDocumentPickerDelegate, SKStoreP
             backup?.invokeMethod("changed", arguments: Self.backupChange(reason))
         }
         NSUbiquitousKeyValueStore.default.synchronize()
-        Self.removeAccountSession()
     }
 
     deinit {
@@ -98,14 +97,6 @@ final class SalaTimePlatformBridge: NSObject, UIDocumentPickerDelegate, SKStoreP
         default: result(FlutterMethodNotImplemented)
         }
     }
-
-    /// Versions up to 1.0.40 kept a sign-in token in the Keychain.
-    private static func removeAccountSession() {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                    kSecAttrService as String: "flutter_secure_storage_service"]
-        SecItemDelete(query as CFDictionary)
-    }
-
 
     /// StoreKit uses ISO 3166-1 alpha-3; Apple's lookup API requires alpha-2.
     /// Keep unknown country codes unavailable instead of querying another store.

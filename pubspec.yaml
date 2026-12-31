@@ -50,6 +50,8 @@ dependencies:
   flutter_tts: ^4.2.3
   connectivity_plus: ^7.0.0
   google_fonts: ^8.2.0
+  # Only reads the session of a former account, once (AccountRecovery).
+  flutter_secure_storage: ^11.2.0
   crypto: ^3.0.7
   flutter_map: ^8.3.1
   latlong2: ^0.10.1

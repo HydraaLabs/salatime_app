@@ -44,6 +44,7 @@ class AnalyticsScreenCatalog {
     '/localDhikrCount': 'local_dhikr_counter',
     '/localDuaView': 'local_dua_detail',
     '/more': 'more',
+    '/accountRecovery': 'account_recovery',
   };
 
   static final Set<String> screenNames = Set.unmodifiable(routes.values);
