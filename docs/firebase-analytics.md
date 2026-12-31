@@ -33,13 +33,8 @@ Les événements d'action sont limités à :
 
 | Événement | Déclenchement |
 | --- | --- |
-| `account_sign_in` | Connexion réussie, après sauvegarde effective de la session |
-| `account_sign_up` | Inscription par e-mail réussie, après sauvegarde de la session |
-| `account_sign_out` | Déconnexion réussie et nettoyage de la session |
-| `cloud_sync` | Préférences entièrement synchronisées avec le compte |
 | `surah_search` | Première saisie dans une recherche de sourates (Coran, hors ligne ou audio), une fois par écran ouvert |
 | `reciter_search` | Première saisie dans la recherche de récitateurs, une fois par écran ouvert |
-| `reading_cloud_prompt` | Appui sur « Se connecter » dans l'invitation de la progression de lecture |
 | `prayer_day_today` | Appui sur le bouton qui ramène l'accueil moderne au jour actuel |
 
 Ces actions n'ont aucun paramètre applicatif. Les événements de recherche

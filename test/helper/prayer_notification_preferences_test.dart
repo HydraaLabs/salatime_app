@@ -439,7 +439,7 @@ void main() {
       }
       final source = AppPreferenceDevice(
         await SharedPreferences.getInstance(),
-        scope: 'disabled-series-source',
+
         reloadControllers: false,
       );
       final snapshot = Map<String, dynamic>.from(
@@ -458,7 +458,7 @@ void main() {
       });
       final destination = AppPreferenceDevice(
         await SharedPreferences.getInstance(),
-        scope: 'disabled-series-destination',
+
         reloadControllers: false,
       );
       await destination.apply(snapshot);

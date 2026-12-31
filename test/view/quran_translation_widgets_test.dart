@@ -13,7 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/offline_quran_controller.dart';
 import 'package:salatime/controller/quran_controller.dart';
 import 'package:salatime/controller/quran_settings_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/sura_detile_model.dart';
 import 'package:salatime/data/repository/quran_setting_repo.dart';
 import 'package:salatime/data/repository/sifatname_list_repo.dart';
@@ -47,7 +46,6 @@ void main() {
   final strings = <String, Map<String, String>>{};
   final fatiha = <String, SuraDetaileModel>{};
   late SharedPreferences prefs;
-  late ApiClient api;
 
   setUpAll(() async {
     final repository = QuranTranslationRepository();
@@ -71,12 +69,8 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
-    api = ApiClient(
-      appBaseUrl: 'https://example.invalid',
-      sharedPreferences: prefs,
-    );
     Get.put<SettingsController>(
-      _Settings(QuranSettingsRepo(sharedPreferences: prefs, apiClient: api)),
+      _Settings(QuranSettingsRepo(sharedPreferences: prefs)),
     );
   });
   tearDown(Get.reset);
@@ -414,9 +408,8 @@ void main() {
           );
         } else {
           Get.put(
-            QuranController(
-              quranRepo: QuranRepo(sharedPreferences: prefs, apiClient: api),
-            )..suraDetaileApiData = model,
+            QuranController(quranRepo: QuranRepo(sharedPreferences: prefs))
+              ..suraDetaileApiData = model,
           );
         }
         final imageKey = GlobalKey();

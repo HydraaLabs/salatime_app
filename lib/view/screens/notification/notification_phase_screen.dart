@@ -1,4 +1,4 @@
-import 'package:salatime/service/preference_cloud_sync.dart';
+import 'package:salatime/service/cloud/phone_cloud_backup.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -93,7 +93,7 @@ class _NotificationPhaseScreenState extends State<NotificationPhaseScreen>
     if (_saving) return;
     final previous = _settings!.firstWhere((s) => s.prayer == prayer);
     final generation = ++_saveGeneration;
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     _loadGeneration++;
     setState(() {
       _saving = true;
@@ -116,7 +116,7 @@ class _NotificationPhaseScreenState extends State<NotificationPhaseScreen>
       );
       // Only local persistence is awaited by the controls. Android scheduling
       // and any permission prompt must not lock the rest of the settings page.
-      PreferenceCloudSync.instance.noteLocalChange();
+      PhoneCloudBackup.instance.noteLocalChange();
       unawaited(
         _applyNotifications(
           generation,
@@ -151,7 +151,7 @@ class _NotificationPhaseScreenState extends State<NotificationPhaseScreen>
     if (_saving || _settings == null) return;
     final wasEnabled = _settings!.any((setting) => setting.enabled);
     final generation = ++_saveGeneration;
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     _loadGeneration++;
     setState(() {
       _saving = true;
@@ -175,7 +175,7 @@ class _NotificationPhaseScreenState extends State<NotificationPhaseScreen>
         widget.phase,
         enabled,
       );
-      PreferenceCloudSync.instance.noteLocalChange();
+      PhoneCloudBackup.instance.noteLocalChange();
       unawaited(
         _applyNotifications(
           generation,

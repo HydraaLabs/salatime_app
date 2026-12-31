@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:salatime/data/city_library.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
@@ -32,7 +33,7 @@ class _PrayerTimeCalculationSettingsState
     super.initState();
     final controller = Get.isRegistered<PrayerTimeController>()
         ? Get.find<PrayerTimeController>()
-        : Get.put(PrayerTimeController(apiClient: Get.find()));
+        : Get.put(PrayerTimeController());
     controller.loadPrayerTimeSettings();
     controller.loadSwitchValue();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -152,7 +153,7 @@ class _PrayerTimeCalculationSettingsState
                         onTap: () => showDialog(
                           context: context,
                           builder: (context) => const CustomCityDialog(),
-                        ),
+                        ).whenComplete(CityLibrary.release),
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 50),
                           padding: const EdgeInsets.symmetric(vertical: 12),

@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:salatime/controller/quran_controller.dart';
 import 'package:salatime/controller/quran_settings_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/sura_list_model.dart' as sura;
 import 'package:salatime/data/repository/quran_setting_repo.dart';
 import 'package:salatime/data/repository/sifatname_list_repo.dart';
@@ -86,14 +85,10 @@ void main() {
     Get.testMode = true;
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final api = ApiClient(
-      appBaseUrl: 'https://example.invalid',
-      sharedPreferences: prefs,
-    );
     Get.put<SettingsController>(
-      _Settings(QuranSettingsRepo(sharedPreferences: prefs, apiClient: api)),
+      _Settings(QuranSettingsRepo(sharedPreferences: prefs)),
     );
-    quran = _Quran(QuranRepo(sharedPreferences: prefs, apiClient: api));
+    quran = _Quran(QuranRepo(sharedPreferences: prefs));
     Get.put<QuranController>(quran);
     final keys = <String, Map<String, String>>{};
     for (final language in ['fr', 'ar']) {

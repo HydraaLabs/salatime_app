@@ -75,7 +75,7 @@ void main() {
     expect(
       explicitNames,
       containsAll([
-        '/account',
+        '/readingProgress',
         '/offlineQuranReader',
         '/calculationMethod',
         '/notificationPhase',
@@ -89,14 +89,14 @@ void main() {
     final seen = <String>[];
     final observer = AnalyticsNavigatorObserver(onScreenViewed: seen.add);
     final home = page('/home');
-    final account = page('/account', arguments: 'private@example.com');
-    final unsafe = page('/account?email=private@example.com');
+    final month = page('/prayerMonth', arguments: 'private@example.com');
+    final unsafe = page('/prayerMonth?email=private@example.com');
     observer.didPush(home, null);
-    observer.didPush(account, home);
-    observer.didPush(unsafe, account);
+    observer.didPush(month, home);
+    observer.didPush(unsafe, month);
     observer.didPush(page('/arbitrary/private'), unsafe);
     observer.didPush(page(null), unsafe);
-    expect(seen, ['home', 'account']);
+    expect(seen, ['home', 'prayer_month']);
   });
 
   test('push, pop and top replacement report the newly visible page', () {
@@ -105,18 +105,18 @@ void main() {
     final home = page('/home');
     final quran = page('/suraList');
     final reader = page('/suraDetaile', arguments: {'surah': 18});
-    final account = page('/account');
+    final month = page('/prayerMonth');
     observer.didPush(home, null);
     observer.didPush(quran, home);
     observer.didPush(reader, quran);
-    observer.didReplace(newRoute: account, oldRoute: reader);
-    observer.didPop(account, quran);
+    observer.didReplace(newRoute: month, oldRoute: reader);
+    observer.didPop(month, quran);
     observer.didPop(quran, home);
     expect(seen, [
       'home',
       'quran_surahs',
       'quran_reader',
-      'account',
+      'prayer_month',
       'quran_surahs',
       'home',
     ]);
@@ -128,7 +128,7 @@ void main() {
     final home = page('/home');
     final settings = page('/settings');
     final dialog = RawDialogRoute<void>(
-      settings: const RouteSettings(name: '/account'),
+      settings: const RouteSettings(name: '/prayerMonth'),
       pageBuilder: (_, animation, secondaryAnimation) => const SizedBox(),
     );
     observer.didPush(home, null);
@@ -144,15 +144,15 @@ void main() {
   test('adjacent copies deduplicate; returning after another page counts', () {
     final seen = <String>[];
     final observer = AnalyticsNavigatorObserver(onScreenViewed: seen.add);
-    final first = page('/account');
-    final second = page('/account');
+    final first = page('/prayerMonth');
+    final second = page('/prayerMonth');
     final settings = page('/settings');
     observer.didPush(first, null);
     observer.didPush(second, first);
     observer.didPop(second, first);
     observer.didPush(settings, first);
     observer.didRemove(settings, first);
-    expect(seen, ['account', 'settings', 'account']);
+    expect(seen, ['prayer_month', 'settings', 'prayer_month']);
   });
 
   test('statistics failures do not throw during navigation', () async {

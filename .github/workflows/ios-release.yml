@@ -48,7 +48,6 @@ jobs:
     timeout-minutes: 75
     env:
       IOS_TEAM_ID: ${{ vars.IOS_TEAM_ID }}
-      IOS_GOOGLE_REVERSED_CLIENT_ID: ${{ vars.IOS_GOOGLE_REVERSED_CLIENT_ID }}
       STORE_VERSION: ${{ inputs.version }}
       PREVIOUS_STORE_VERSION: ${{ inputs.previous_version }}
       RELEASE_BUILD_NUMBER: ${{ inputs.build_number }}
@@ -67,11 +66,7 @@ jobs:
             printf '%s\n' 'App Store submission requires upload_to_testflight=true.' >&2
             exit 1
           fi
-          if [ "$UPLOAD_TO_TESTFLIGHT" = "true" ]; then
-            python3 tool/ios_release.py preflight --require-apple
-          else
-            python3 tool/ios_release.py preflight
-          fi
+          python3 tool/ios_release.py preflight
           python3 tool/ios_release.py self-test
           python3 tool/ios_store_submission.py --self-test
           python3 tool/test_configure_ios_analytics.py
@@ -96,17 +91,13 @@ jobs:
         run: |
           flutter pub get
           flutter analyze
-          flutter test --dart-define=SALATIME_APPLE_IOS_ENABLED=true \
-            --dart-define=SALATIME_SENTRY_ENABLED=false \
-            --dart-define=SALATIME_SENTRY_ENVIRONMENT=ci \
-            --dart-define=SALATIME_GOOGLE_IOS_ENABLED="$GOOGLE_IOS_ENABLED"
+          flutter test --dart-define=SALATIME_SENTRY_ENABLED=false \
+            --dart-define=SALATIME_SENTRY_ENVIRONMENT=ci
       - name: Build simulator and run native iOS regression tests
         run: |
           flutter build ios --simulator --debug --no-codesign \
             --dart-define=SALATIME_SENTRY_ENABLED=false \
-            --dart-define=SALATIME_SENTRY_ENVIRONMENT=ci \
-            --dart-define=SALATIME_APPLE_IOS_ENABLED=true \
-            --dart-define=SALATIME_GOOGLE_IOS_ENABLED="$GOOGLE_IOS_ENABLED"
+            --dart-define=SALATIME_SENTRY_ENVIRONMENT=ci
           python3 tool/check_analytics_native_privacy.py \
             --info-plist=build/ios/iphonesimulator/Runner.app/Info.plist \
             --ios-deactivated=true
@@ -132,9 +123,7 @@ jobs:
             --dart-define=SALATIME_SENTRY_ENABLED=true \
             --dart-define=SALATIME_SENTRY_ENVIRONMENT=production \
             --build-number="$RELEASE_BUILD_NUMBER" \
-            --export-options-plist="$RUNNER_TEMP/salatime-ios-signing/ExportOptions.plist" \
-            --dart-define=SALATIME_APPLE_IOS_ENABLED=true \
-            --dart-define=SALATIME_GOOGLE_IOS_ENABLED="$GOOGLE_IOS_ENABLED"
+            --export-options-plist="$RUNNER_TEMP/salatime-ios-signing/ExportOptions.plist"
       - name: Verify signed archive, IPA and WidgetKit extension
         run: python3 tool/ios_release.py verify
       - name: Save validated distribution files
@@ -144,7 +133,6 @@ jobs:
           path: |
             build/ios/ipa/*.ipa
             build/ios/release-validation.json
-            build/ios/provider-configuration.json
           if-no-files-found: error
           retention-days: 7
       - name: Upload validated build to App Store Connect
@@ -155,7 +143,6 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           API_PRIVATE_KEYS_DIR: ${{ runner.temp }}/salatime-ios-signing/private_keys
         run: |
-          python3 tool/ios_release.py preflight --require-apple
           python3 tool/ios_release.py api-key
           shopt -s nullglob
           packages=(build/ios/ipa/*.ipa)

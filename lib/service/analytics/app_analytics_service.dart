@@ -8,14 +8,9 @@ import 'screen_catalog.dart';
 
 /// Deliberately excludes account identifiers, searches and content metadata.
 enum AppAnalyticsAction {
-  accountSignIn('account_sign_in'),
-  accountSignUp('account_sign_up'),
-  cloudSync('cloud_sync'),
-  accountSignOut('account_sign_out'),
   // Feature use only: the typed text, results and chosen items are never sent.
   surahSearch('surah_search'),
   reciterSearch('reciter_search'),
-  readingCloudPrompt('reading_cloud_prompt'),
   prayerDayToday('prayer_day_today'),
   // First-run funnel and setup outcomes. Only the outcome is sent: never a
   // position, city, error message or permission detail.

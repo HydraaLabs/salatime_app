@@ -1,4 +1,4 @@
-import 'package:salatime/service/preference_cloud_sync.dart';
+import 'package:salatime/service/cloud/phone_cloud_backup.dart';
 import 'package:salatime/view/screens/notification/widgets/sound_selection_field.dart';
 import 'package:salatime/view/screens/notification/widgets/notification_series_switch.dart';
 import 'dart:async';
@@ -72,7 +72,7 @@ class _AdditionalRemindersScreenState extends State<AdditionalRemindersScreen> {
     if (enabled == false) unawaited(_stopPreview());
     final previous = _settings!.firstWhere((s) => s.type == original.type);
     final generation = ++_saveGeneration;
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     _loadGeneration++;
     setState(() {
       _saving = true;
@@ -102,7 +102,7 @@ class _AdditionalRemindersScreenState extends State<AdditionalRemindersScreen> {
         anchor: anchor,
         useDefaultSound: useDefaultSound,
       );
-      PreferenceCloudSync.instance.noteLocalChange();
+      PhoneCloudBackup.instance.noteLocalChange();
       unawaited(
         _applyNotifications(
           generation,
@@ -122,7 +122,7 @@ class _AdditionalRemindersScreenState extends State<AdditionalRemindersScreen> {
     if (_saving || _settings == null) return;
     if (!enabled) unawaited(_stopPreview());
     final generation = ++_saveGeneration;
-    PreferenceCloudSync.instance.noteLocalChange();
+    PhoneCloudBackup.instance.noteLocalChange();
     _loadGeneration++;
     setState(() {
       _saving = true;
@@ -140,7 +140,7 @@ class _AdditionalRemindersScreenState extends State<AdditionalRemindersScreen> {
     });
     try {
       await AdditionalReminderPreferences.setEnabled(enabled);
-      PreferenceCloudSync.instance.noteLocalChange();
+      PhoneCloudBackup.instance.noteLocalChange();
       unawaited(
         _applyNotifications(
           generation,
@@ -347,7 +347,9 @@ class _AdditionalRemindersScreenState extends State<AdditionalRemindersScreen> {
                         final value = await Navigator.of(context)
                             .push<AdditionalReminderSetting>(
                               MaterialPageRoute(
-                                settings: const RouteSettings(name: '/reminderTiming'),
+                                settings: const RouteSettings(
+                                  name: '/reminderTiming',
+                                ),
                                 builder: (_) =>
                                     _ReminderTimingScreen(setting: setting),
                               ),

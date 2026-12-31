@@ -13,6 +13,13 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(SalaTimePlatformBridge.updateStoreCountry(""))
   }
 
+  func testCloudBackupTellsADownloadedCopyFromAnEdit() {
+    XCTAssertEqual(SalaTimePlatformBridge.backupChange(NSUbiquitousKeyValueStoreInitialSyncChange), "replaced")
+    XCTAssertEqual(SalaTimePlatformBridge.backupChange(NSUbiquitousKeyValueStoreAccountChange), "replaced")
+    XCTAssertEqual(SalaTimePlatformBridge.backupChange(NSUbiquitousKeyValueStoreServerChange), "edited")
+    XCTAssertEqual(SalaTimePlatformBridge.backupChange(nil), "edited")
+  }
+
   private let base = Date(timeIntervalSince1970: 1800000000)
   private func snapshot(previous: Date? = nil, gap: TimeInterval = 3 * 3600, timeZone: String = "Africa/Casablanca") -> PrayerWidgetSnapshot {
     let previous = previous ?? base

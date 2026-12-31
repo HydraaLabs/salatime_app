@@ -20,22 +20,16 @@ import 'package:salatime/helper/prayer_notification_preferences.dart';
 import 'package:salatime/helper/salat_waqt_service.dart';
 import 'package:salatime/view/screens/notification/widgets/salat_waqt_repository.dart';
 import 'preference_schema.dart';
-import 'preference_sync_engine.dart';
 
-class AppPreferenceDevice implements GuardedPreferenceDevice {
-  AppPreferenceDevice(
-    this.prefs, {
-    required this.scope,
-    this.reloadControllers = true,
-  });
+/// Reads and restores the settings that may leave this phone.
+class AppPreferenceDevice {
+  AppPreferenceDevice(this.prefs, {this.reloadControllers = true});
   final SharedPreferences prefs;
-  final String scope;
   final bool reloadControllers;
   static const widgetChannel = MethodChannel('net.salatime.app/prayer_widget');
   static const silenceChannel = MethodChannel(
     'net.salatime.app/automatic_silence',
   );
-  static final personalSoundsLocal = false.obs;
   static final silenceNeedsActivation = false.obs;
   static const fields = <String, String>{
     'themeMode': 'theme_mode',
@@ -92,7 +86,6 @@ class AppPreferenceDevice implements GuardedPreferenceDevice {
     }
   }
 
-  @override
   Future<Document> capture() async {
     final locale = Get.isRegistered<LocalizationController>()
         ? Get.find<LocalizationController>().locale
@@ -139,17 +132,6 @@ class AppPreferenceDevice implements GuardedPreferenceDevice {
       final v = prefs.get(e.value);
       if (v != null) defaults[e.key] = v;
     }
-    personalSoundsLocal.value =
-        sounds.values.any(
-          (key) => (prefs.getString(key) ?? '').startsWith('custom_'),
-        ) ||
-        extra.any((e) => e.sound.startsWith('custom_')) ||
-        PreferenceSchema.flatten(prayerSettings).entries.any(
-          (e) =>
-              e.key.endsWith('.sound') &&
-              e.value is String &&
-              (e.value as String).startsWith('custom_'),
-        );
     return PreferenceSchema.clean({
       ...defaults,
       'prayerAdjustments': {
@@ -244,19 +226,19 @@ class AppPreferenceDevice implements GuardedPreferenceDevice {
     if (!success) throw StateError('Preference could not be saved');
   }
 
-  @override
   Future<void> apply(Document raw) async {
     await applyIfCurrent(raw, () => true);
   }
 
-  @override
+  /// Stops as soon as [isCurrent] turns false: a choice made by the user while
+  /// settings are being restored always wins.
   Future<bool> applyIfCurrent(Document raw, bool Function() isCurrent) async {
     final before = await capture();
     if (!isCurrent()) return false;
     final next = PreferenceSchema.clean(raw);
     final changed = <String>{
       for (final key in next.keys)
-        if (!PreferenceSyncEngine.same(before[key], next[key])) key,
+        if (!PreferenceSchema.same(before[key], next[key])) key,
     };
     final restoreLegacyPrayerSettings =
         !next.containsKey('prayerNotificationSettings') &&
@@ -287,7 +269,7 @@ class AppPreferenceDevice implements GuardedPreferenceDevice {
       for (final e in group.value.entries) {
         if (!isCurrent()) return stopRestoration();
         if (values.containsKey(e.key) &&
-            !PreferenceSyncEngine.same(old[e.key], values[e.key])) {
+            !PreferenceSchema.same(old[e.key], values[e.key])) {
           await _store(
             e.value,
             values[e.key],
@@ -495,21 +477,6 @@ class AppPreferenceDevice implements GuardedPreferenceDevice {
           debugPrint('Prayer alarm refresh after sync failed: $error');
         });
       }
-    }
-  }
-
-  String _cacheKey(String key) =>
-      'cloud_sync_v1_${base64Url.encode(utf8.encode('$scope|$key'))}';
-  @override
-  Future<Document?> readCache(String key) async {
-    final value = _json(_cacheKey(key), null);
-    return value is Map ? Map<String, dynamic>.from(value) : null;
-  }
-
-  @override
-  Future<void> writeCache(String key, Document value) async {
-    if (!await prefs.setString(_cacheKey(key), jsonEncode(value))) {
-      throw StateError('Cloud outbox could not be saved');
     }
   }
 }

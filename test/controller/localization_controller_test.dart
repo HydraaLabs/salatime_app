@@ -9,31 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:salatime/controller/localization_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/service/cloud/preference_device.dart';
-import 'package:salatime/service/cloud/preference_sync_engine.dart';
 import 'package:salatime/util/app_constants.dart';
 import '../support/memory_translations.dart';
-
-class _LocaleRemote implements PreferenceRemote {
-  CloudDocument value = const CloudDocument(2, {
-    'schemaVersion': 1,
-    'language': 'en',
-    'country': 'US',
-    'themeMode': 'dark',
-  });
-  @override
-  Future<CloudDocument> get(String account) async => value;
-  @override
-  Future<CloudDocument> put(
-    String account,
-    int version,
-    Document preferences,
-  ) async {
-    expect(version, value.version);
-    return value = CloudDocument(version + 1, preferences);
-  }
-}
 
 class _GatedLanguageStore extends InMemorySharedPreferencesStore {
   _GatedLanguageStore()
@@ -81,15 +59,7 @@ void main() {
   });
   Future<LocalizationController> controller() async {
     final prefs = await SharedPreferences.getInstance();
-    return Get.put(
-      LocalizationController(
-        sharedPreferences: prefs,
-        apiClient: ApiClient(
-          appBaseUrl: 'https://example.test',
-          sharedPreferences: prefs,
-        ),
-      ),
-    );
+    return Get.put(LocalizationController(sharedPreferences: prefs));
   }
 
   test(
@@ -154,7 +124,7 @@ void main() {
       expect(Get.locale, isNull);
       final snapshot = await AppPreferenceDevice(
         prefs,
-        scope: 'test',
+
         reloadControllers: false,
       ).capture();
       expect(snapshot['language'], 'tr');
@@ -213,39 +183,6 @@ void main() {
     },
   );
   testWidgets(
-    'a connected selection reaches cloud without replacing other account settings',
-    (tester) async {
-      final c = await controller();
-      await tester.pumpWidget(
-        GetMaterialApp(locale: c.locale, home: const SizedBox()),
-      );
-      final prefs = await SharedPreferences.getInstance();
-      final remote = _LocaleRemote();
-      final engine = PreferenceSyncEngine(
-        remote,
-        AppPreferenceDevice(prefs, scope: 'test', reloadControllers: false),
-      );
-      final subscription = LocalizationController.languageChanges.listen((
-        locale,
-      ) {
-        engine.noteLanguageChoice({
-          'language': locale.languageCode,
-          'country': locale.countryCode,
-        });
-      });
-      addTearDown(subscription.cancel);
-      await tester.runAsync(() => engine.selectAccount('a'));
-      final selecting = c.setLanguage(const Locale('ar'), 1);
-      await tester.pumpAndSettle();
-      await selecting;
-      await tester.runAsync(engine.sync);
-      expect(remote.value.preferences['language'], 'ar');
-      expect(remote.value.preferences['country'], 'SA');
-      expect(remote.value.preferences['themeMode'], 'dark');
-      expect(engine.status, 'cloud_synced');
-    },
-  );
-  testWidgets(
     'queued manual language survives a stale cloud write and controller reload',
     (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.linux;
@@ -265,10 +202,10 @@ void main() {
       await tester.pump();
       await store.frenchStarted.future;
       final cloudRevision = revision;
-      final applying = AppPreferenceDevice(prefs, scope: 'test').applyIfCurrent(
-        {'language': 'en', 'country': 'US'},
-        () => revision == cloudRevision,
-      );
+      final applying = AppPreferenceDevice(prefs).applyIfCurrent({
+        'language': 'en',
+        'country': 'US',
+      }, () => revision == cloudRevision);
       await tester.pump();
       await store.englishStarted.future;
       final second = c.setLanguage(const Locale('ar', 'SA'), 1);

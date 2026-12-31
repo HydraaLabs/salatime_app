@@ -40,8 +40,8 @@ void main() {
           TextButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                settings: const RouteSettings(name: '/account'),
-                builder: (_) => const Scaffold(body: Text('Account')),
+                settings: const RouteSettings(name: '/settings'),
+                builder: (_) => const Scaffold(body: Text('Settings page')),
               ),
             ),
             child: const Text('Detail'),
@@ -103,7 +103,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(seen, ['home', 'more', 'account', 'more']);
+    expect(seen, ['home', 'more', 'settings', 'more']);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(seen.last, 'home');

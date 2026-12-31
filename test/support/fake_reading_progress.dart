@@ -7,14 +7,10 @@ class FakeReadingProgress extends ChangeNotifier
   @override
   bool initialized = false;
   @override
-  String status = 'cloud_signed_out';
-  @override
   String today = '2026-09-13';
   final targets = <String, int>{};
   final values = <String, ReadingProgressEntry>{};
   int writes = 0;
-  int syncCalls = 0;
-  int historyCalls = 0;
   bool failWrite = false;
 
   @override
@@ -74,18 +70,6 @@ class FakeReadingProgress extends ChangeNotifier
     for (final item in counts.entries) {
       await setCount(kind, item.key, item.value, day: day);
     }
-  }
-
-  @override
-  Future<void> syncNow() async {
-    syncCalls++;
-    status = 'cloud_synced';
-    notifyListeners();
-  }
-
-  @override
-  Future<void> loadHistory() async {
-    historyCalls++;
   }
 
   @override

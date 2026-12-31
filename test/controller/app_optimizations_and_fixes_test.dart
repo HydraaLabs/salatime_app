@@ -1,9 +1,6 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'package:salatime/controller/dhikr_controller.dart';
 import 'package:salatime/controller/dua_controller.dart';
 import 'package:salatime/controller/home_layout_controller.dart';
@@ -11,7 +8,6 @@ import 'package:salatime/controller/internet_check_controller.dart';
 import 'package:salatime/controller/nearby_mosque_controller.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/zakat_calculator_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/view/base/bottom_navbar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,40 +32,9 @@ void main() {
   tearDown(Get.reset);
 
   test(
-    'ApiClient handleResponse safely parses message and empty errors',
-    () async {
-      final prefs = await SharedPreferences.getInstance();
-      final client = ApiClient(
-        appBaseUrl: 'https://salatime.net',
-        sharedPreferences: prefs,
-      );
-
-      final laravelError = client.handleResponse(
-        http.Response(
-          jsonEncode({'status': false, 'message': 'Invalid timezone'}),
-          422,
-        ),
-      );
-      expect(laravelError.statusCode, 422);
-      expect(laravelError.statusText, 'Invalid timezone');
-
-      final emptyErrors = client.handleResponse(
-        http.Response(jsonEncode({'errors': []}), 400),
-      );
-      expect(emptyErrors.statusCode, 400);
-    },
-  );
-
-  test(
     'PrayerTimeController prayerNameAndTimes handles unpadded, polar, and post-midnight times safely',
     () async {
-      final prefs = await SharedPreferences.getInstance();
-      final controller = PrayerTimeController(
-        apiClient: ApiClient(
-          appBaseUrl: 'https://salatime.net',
-          sharedPreferences: prefs,
-        ),
-      );
+      final controller = PrayerTimeController();
       addTearDown(controller.onClose);
 
       // Null model must not throw.

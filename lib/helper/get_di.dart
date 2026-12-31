@@ -18,14 +18,10 @@ import 'package:salatime/controller/quran_controller.dart';
 import 'package:salatime/controller/quran_milestone_controller.dart';
 import 'package:salatime/controller/quran_settings_controller.dart';
 import 'package:salatime/controller/theme_controller.dart';
-import 'package:salatime/controller/wallpaper_controller.dart';
 import 'package:salatime/controller/zakat_calculator_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
-import 'package:salatime/data/repository/dikir_list_repo.dart';
 import 'package:salatime/data/repository/dua_list_repo.dart';
 import 'package:salatime/data/repository/quran_setting_repo.dart';
 import 'package:salatime/data/repository/sifatname_list_repo.dart';
-import 'package:salatime/data/repository/wallpaper_repo.dart';
 import 'package:salatime/helper/app_translations.dart';
 import 'package:salatime/util/app_constants.dart';
 
@@ -34,47 +30,26 @@ Future<Map<String, Map<String, String>>> init() async {
   final sharedPreferences = await SharedPreferences.getInstance();
 
   Get.lazyPut(() => sharedPreferences);
-  Get.lazyPut(
-    () => ApiClient(
-      appBaseUrl: AppConstants.BASE_URL,
-      sharedPreferences: Get.find(),
-    ),
-  );
 
   // Repository
+  Get.lazyPut(() => DuaRepo(sharedPreferences: Get.find()));
+  Get.lazyPut(() => QuranRepo(sharedPreferences: Get.find()));
   Get.lazyPut(
-    () => DuaRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
-  );
-  Get.lazyPut(
-    () => DhikrRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
-  );
-  Get.lazyPut(
-    () => QuranRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
-  );
-  Get.lazyPut(
-    () =>
-        QuranSettingsRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
+    () => QuranSettingsRepo(sharedPreferences: Get.find()),
     fenix: true,
-  );
-  Get.lazyPut(
-    () => WallpaperRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
   );
 
   //new controller
   Get.lazyPut(
-    () => LocalizationController(
-      sharedPreferences: Get.find(),
-      apiClient: Get.find(),
-    ),
+    () => LocalizationController(sharedPreferences: Get.find()),
     fenix: true,
   );
-  Get.lazyPut(() => DhikrController(dhikrRepo: Get.find()));
+  Get.lazyPut(() => DhikrController());
   Get.lazyPut(() => DuaController(duaRepo: Get.find()));
   Get.lazyPut(() => QuranController(quranRepo: Get.find()));
-  Get.lazyPut(() => PrayerTimeController(apiClient: Get.find()), fenix: true);
+  Get.lazyPut(() => PrayerTimeController(), fenix: true);
   Get.lazyPut(() => NotiSoundController());
-  Get.lazyPut(() => AudioPlayerController(apiClient: Get.find()));
-  Get.lazyPut(() => WallPaperController(wallpaperRepo: Get.find()));
+  Get.lazyPut(() => AudioPlayerController());
   Get.lazyPut(() => AlphabetController());
   Get.lazyPut(() => PrayerTimeAdjustmentController(), fenix: true);
   Get.lazyPut(() => InternetController(), fenix: true);
@@ -105,11 +80,16 @@ Future<Map<String, Map<String, String>>> init() async {
     savedLanguageCode: sharedPreferences.getString(AppConstants.LANGUAGE_CODE),
     savedCountryCode: sharedPreferences.getString(AppConstants.COUNTRY_CODE),
   );
-  final codes = {locale.languageCode, AppConstants.languages.first.languageCode!};
+  final codes = {
+    locale.languageCode,
+    AppConstants.languages.first.languageCode!,
+  };
   final languages = <String, Map<String, String>>{};
   await Future.wait(
     codes.map((code) async {
-      languages[AppTranslations.keyFor(code)] = await AppTranslations.load(code);
+      languages[AppTranslations.keyFor(code)] = await AppTranslations.load(
+        code,
+      );
     }),
   );
   return languages;

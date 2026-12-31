@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/view/screens/prayer_share/prayer_month_screen.dart';
 import 'package:salatime/view/screens/prayer_share/prayer_share_screen.dart';
@@ -20,13 +19,7 @@ Data _day(DateTime date) => Data(
 );
 
 class _PrayerController extends PrayerTimeController {
-  _PrayerController(SharedPreferences prefs)
-    : super(
-        apiClient: ApiClient(
-          appBaseUrl: 'https://example.invalid',
-          sharedPreferences: prefs,
-        ),
-      );
+  _PrayerController(SharedPreferences prefs) : super();
   final List<DateTime> requested = [];
   bool partial = false;
   @override

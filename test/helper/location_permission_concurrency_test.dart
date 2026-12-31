@@ -12,7 +12,6 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/nearby_mosque_controller.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/helper/location_helper.dart';
 import 'package:salatime/helper/location_permission_coordinator.dart';
@@ -86,7 +85,7 @@ class _Mosques extends NearbyMosqueController {
 }
 
 class _Prayer extends PrayerTimeController {
-  _Prayer(ApiClient api) : super(apiClient: api);
+  _Prayer() : super();
 
   int refreshes = 0;
 
@@ -431,13 +430,7 @@ void main() {
     'Prayer and Nearby share a permission request but each receives GPS',
     () async {
       geo.permissionResult = Completer<LocationPermission>();
-      final prefs = await SharedPreferences.getInstance();
-      final prayer = _Prayer(
-        ApiClient(
-          appBaseUrl: 'https://example.invalid',
-          sharedPreferences: prefs,
-        ),
-      );
+      final prayer = _Prayer();
       final nearby = _Mosques();
       final first = prayer.getLocation();
       final repeated = prayer.getLocation();

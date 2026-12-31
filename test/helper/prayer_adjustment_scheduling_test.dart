@@ -9,30 +9,12 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/helper/local_prayer_calculator.dart';
 import 'package:salatime/helper/prayer_alarm_health.dart';
 import 'package:salatime/helper/prayer_notification_preferences.dart';
 import 'package:salatime/helper/salat_waqt_service.dart';
 import 'package:salatime/util/app_constants.dart';
-
-class _OfflineApi extends ApiClient {
-  _OfflineApi(SharedPreferences prefs)
-    : super(appBaseUrl: 'https://unused.invalid', sharedPreferences: prefs);
-
-  int attempts = 0;
-
-  @override
-  Future<Response> postData(
-    String uri,
-    dynamic body, {
-    Map<String, String>? headers,
-  }) async {
-    attempts++;
-    throw StateError('A passive adjustment refresh must use cached times');
-  }
-}
 
 class _NoNetwork extends HttpOverrides {
   int attempts = 0;
@@ -63,7 +45,6 @@ class _AdjustmentHarness {
   final routed = <int>[];
   final forbiddenPlatformCalls = <String>[];
   late final SharedPreferences prefs;
-  late final _OfflineApi api;
   late final PrayerTimeAdjustmentController adjustment;
   late final DateTime day;
   late final Data raw;
@@ -103,10 +84,7 @@ class _AdjustmentHarness {
       ),
     });
     prefs = await SharedPreferences.getInstance();
-    api = _OfflineApi(prefs);
-    prayer = Get.put<PrayerTimeController>(
-      PrayerTimeController(apiClient: api),
-    );
+    prayer = Get.put<PrayerTimeController>(PrayerTimeController());
     adjustment = Get.put(PrayerTimeAdjustmentController());
     await adjustment.init();
 
@@ -172,7 +150,6 @@ class _AdjustmentHarness {
     HttpOverrides.global = network;
     addTearDown(() async {
       try {
-        expect(api.attempts, 0);
         expect(network.attempts, 0);
         expect(forbiddenPlatformCalls, isEmpty);
       } finally {
@@ -260,9 +237,7 @@ class _AdjustmentHarness {
     }
     // Recreate the real controller to also clear its in-memory day cache.
     await Get.delete<PrayerTimeController>(force: true);
-    prayer = Get.put<PrayerTimeController>(
-      PrayerTimeController(apiClient: api),
-    );
+    prayer = Get.put<PrayerTimeController>(PrayerTimeController());
     await prayer.refreshConfiguredPrayerTime();
     expect(
       await prayer.getPrayerTimeForDate(day, allowNetwork: false),

@@ -9,7 +9,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/helper/automatic_prayer_method.dart';
 import 'package:salatime/helper/date_converter.dart';
@@ -17,23 +16,6 @@ import 'package:salatime/helper/location_auto_update_service.dart';
 import 'package:salatime/helper/prayer_time_startup.dart';
 import 'package:salatime/util/app_constants.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_prayer_dashboard.dart';
-
-class _OfflineApi extends ApiClient {
-  _OfflineApi(SharedPreferences prefs)
-    : super(appBaseUrl: 'https://unused.invalid', sharedPreferences: prefs);
-
-  int requests = 0;
-
-  @override
-  Future<Response> postData(
-    String uri,
-    dynamic body, {
-    Map<String, String>? headers,
-  }) async {
-    requests++;
-    throw StateError('Startup prayer restoration must not request the API');
-  }
-}
 
 class _NoNetwork extends HttpOverrides {
   int attempts = 0;
@@ -55,7 +37,6 @@ class _Harness {
 
   final forbiddenCalls = <String>[];
   final locationGate = Completer<Object?>();
-  late final _OfflineApi api;
   late final PrayerTimeController prayer;
   String zone = 'Africa/Casablanca';
   bool failTimezone = false;
@@ -63,9 +44,7 @@ class _Harness {
   Future<void> initialize(Map<String, Object> values) async {
     Get.testMode = true;
     SharedPreferences.setMockInitialValues(values);
-    final prefs = await SharedPreferences.getInstance();
-    api = _OfflineApi(prefs);
-    prayer = Get.put(PrayerTimeController(apiClient: api));
+    prayer = Get.put(PrayerTimeController());
     Get.put(PrayerTimeAdjustmentController());
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -90,7 +69,6 @@ class _Harness {
       }
       HttpOverrides.global = previousHttp;
       Get.reset();
-      expect(api.requests, 0);
       expect(network.attempts, 0);
       expect(forbiddenCalls, isEmpty);
     });

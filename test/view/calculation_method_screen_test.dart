@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/helper/prayer_calculation_methods.dart';
 import 'package:salatime/theme/modern_dark_theme.dart';
@@ -26,13 +25,7 @@ class _Strings extends Translations {
 }
 
 class _Controller extends PrayerTimeController {
-  _Controller(this.prefs)
-    : super(
-        apiClient: ApiClient(
-          appBaseUrl: 'https://example.invalid',
-          sharedPreferences: prefs,
-        ),
-      );
+  _Controller(this.prefs) : super();
   final SharedPreferences prefs;
   String selected = '10';
   bool manual = false;

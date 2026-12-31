@@ -6,7 +6,6 @@ import 'package:get/get.dart';
 import 'package:http/testing.dart';
 import 'package:salatime/controller/audio_player_controller.dart';
 import 'package:salatime/controller/home_layout_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/helper/route_helper.dart';
 import 'package:salatime/view/screens/audio/reciters_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,11 +42,8 @@ void main() {
     extraReciters = 0;
     audio = Get.put(
       AudioPlayerController(
-        apiClient: ApiClient(
-          appBaseUrl: 'https://example.com',
-          sharedPreferences: prefs,
-        ),
         audioHandler: BaseAudioHandler(),
+        bundledReciters: (_) async => null,
         recitersHttpClient: MockClient((request) async {
           requests++;
           if (failing) throw StateError('offline');

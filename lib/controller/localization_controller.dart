@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../data/api/api_client.dart';
 import '../data/model/response/language_model.dart';
 import '../helper/app_translations.dart';
 import '../util/app_constants.dart';
@@ -17,12 +16,8 @@ class LocalizationController extends GetxController implements GetxService {
   /// Only deliberate selections emit; restoring cloud settings never does.
   static Stream<Locale> get languageChanges => _languageChanges.stream;
   final SharedPreferences sharedPreferences;
-  final ApiClient apiClient;
 
-  LocalizationController({
-    required this.sharedPreferences,
-    required this.apiClient,
-  }) {
+  LocalizationController({required this.sharedPreferences}) {
     loadCurrentLanguage();
   }
 

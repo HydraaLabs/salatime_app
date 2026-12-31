@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_prayer_dashboard.dart';
 import 'package:salatime/theme/brand_colors.dart';
@@ -24,13 +23,7 @@ PrayerTimeModel _day(DateTime date, {String fajr = '05:30'}) => PrayerTimeModel(
 );
 
 class _Controller extends PrayerTimeController {
-  _Controller(SharedPreferences prefs)
-    : super(
-        apiClient: ApiClient(
-          appBaseUrl: 'https://example.invalid',
-          sharedPreferences: prefs,
-        ),
-      );
+  _Controller(SharedPreferences prefs) : super();
   Future<PrayerTimeModel?> Function(DateTime)? handler;
   final requests = <DateTime>[];
   @override

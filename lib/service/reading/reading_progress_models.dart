@@ -12,7 +12,17 @@ class ReadingProgressEntry {
   final String itemKey;
   final String day;
   final int count;
+
+  /// When the count was last changed, in milliseconds since 1970. Zero for the
+  /// history recovered from a former account.
   final int revision;
+  ReadingProgressEntry at(int revision) => ReadingProgressEntry(
+    kind: kind,
+    itemKey: itemKey,
+    day: day,
+    count: count,
+    revision: revision,
+  );
   String get key => '${kind.name}|$day|$itemKey';
   Map<String, Object> toJson() => {
     'kind': kind.name,
@@ -20,27 +30,6 @@ class ReadingProgressEntry {
     'day': day,
     'count': count,
     'revision': revision,
-  };
-}
-
-class ReadingProgressOperation {
-  const ReadingProgressOperation({
-    required this.id,
-    required this.entry,
-    this.merge = false,
-  });
-  final String id;
-  final ReadingProgressEntry entry;
-
-  /// Guest imports preserve the greater count; ordinary edits can still uncheck.
-  final bool merge;
-  Map<String, Object> toJson() => {
-    'id': id,
-    'kind': entry.kind.name,
-    'itemKey': entry.itemKey,
-    'day': entry.day,
-    'count': entry.count,
-    if (merge) 'merge': true,
   };
 }
 

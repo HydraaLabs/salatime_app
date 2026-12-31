@@ -7,7 +7,6 @@ import 'package:salatime/controller/bookmark_controller.dart';
 import 'package:salatime/controller/offline_quran_controller.dart';
 import 'package:salatime/controller/quran_controller.dart';
 import 'package:salatime/controller/quran_settings_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/bookmark_model.dart';
 import 'package:salatime/data/model/response/sura_detile_model.dart';
 import 'package:salatime/data/repository/quran_setting_repo.dart';
@@ -34,12 +33,8 @@ void main() {
     Get.testMode = true;
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final api = ApiClient(
-      appBaseUrl: 'https://example.invalid',
-      sharedPreferences: prefs,
-    );
     Get.put<SettingsController>(
-      _Settings(QuranSettingsRepo(sharedPreferences: prefs, apiClient: api)),
+      _Settings(QuranSettingsRepo(sharedPreferences: prefs)),
     );
     final data = SuraDetaileModel(
       data: Data(
@@ -61,9 +56,8 @@ void main() {
         ..isSurahDetailsLoading.value = false,
     );
     Get.put(
-      QuranController(
-        quranRepo: QuranRepo(sharedPreferences: prefs, apiClient: api),
-      )..suraDetaileApiData = data,
+      QuranController(quranRepo: QuranRepo(sharedPreferences: prefs))
+        ..suraDetaileApiData = data,
     );
     // Match the lazy shared controller used by the app. Eager Get.put would
     // hide the item-disposal bug because no GetBuilder would own the instance.

@@ -10,8 +10,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/localization_controller.dart';
 import 'package:salatime/controller/offline_quran_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
-import 'package:salatime/util/app_constants.dart';
 import 'package:salatime/theme/modern_light_theme.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_quick_actions.dart';
 import 'package:salatime/view/screens/offline_quran/widgets/offline_quran_search.dart';
@@ -57,15 +55,7 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         SharedPreferences.setMockInitialValues({});
         final prefs = await SharedPreferences.getInstance();
-        Get.put(
-          LocalizationController(
-            sharedPreferences: prefs,
-            apiClient: ApiClient(
-              appBaseUrl: AppConstants.BASE_URL,
-              sharedPreferences: prefs,
-            ),
-          ),
-        );
+        Get.put(LocalizationController(sharedPreferences: prefs));
         final strings = Map<String, String>.from(
           jsonDecode(
             (await tester.runAsync(

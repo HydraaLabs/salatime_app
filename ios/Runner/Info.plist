@@ -106,14 +106,6 @@
 				<string>salatime</string>
 			</array>
 		</dict>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>Google Sign-In</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>$(SALATIME_GOOGLE_REVERSED_CLIENT_ID)</string>
-			</array>
-		</dict>
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>

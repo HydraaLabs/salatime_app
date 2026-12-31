@@ -108,7 +108,7 @@ void main() {
       });
       final adapter = AppPreferenceDevice(
         await SharedPreferences.getInstance(),
-        scope: 'ios',
+        
         reloadControllers: false,
       );
       final before = await adapter.capture();

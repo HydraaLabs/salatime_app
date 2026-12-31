@@ -13,7 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/home_layout_controller.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/theme/modern_dark_theme.dart';
 import 'package:salatime/theme/modern_light_theme.dart';
@@ -81,14 +80,7 @@ void main() {
     adjustments = _Adjustments();
     Get.put<PrayerTimeAdjustmentController>(adjustments);
     Get.put(HomeLayoutController(sharedPreferences: prefs));
-    prayers = Get.put(
-      PrayerTimeController(
-        apiClient: ApiClient(
-          appBaseUrl: 'https://example.invalid',
-          sharedPreferences: prefs,
-        ),
-      ),
-    );
+    prayers = Get.put(PrayerTimeController());
     prayers.prayerTimeModel = PrayerTimeModel(
       data: Data(
         date: '2026-09-12',

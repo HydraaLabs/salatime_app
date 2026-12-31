@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
 import 'package:salatime/theme/modern_dark_theme.dart';
 import 'package:salatime/theme/modern_light_theme.dart';
@@ -26,7 +25,7 @@ class _Strings extends Translations {
 }
 
 class _PrayerController extends PrayerTimeController {
-  _PrayerController(ApiClient apiClient) : super(apiClient: apiClient);
+  _PrayerController() : super();
 
   int settingsLoads = 0;
   int locationLoads = 0;
@@ -89,18 +88,12 @@ void main() {
           final prefs = await SharedPreferences.getInstance();
           final controller =
               Get.put<PrayerTimeController>(
-                    _PrayerController(
-                        ApiClient(
-                          appBaseUrl: 'https://example.invalid',
-                          sharedPreferences: prefs,
-                        ),
-                      )
+                    _PrayerController()
                       ..isManualPrayerTime.value = true
                       ..saveAddress.value =
                           'Saint-Étienne-du-Rouvray, Normandie',
                   )
                   as _PrayerController;
-          Get.put<ApiClient>(controller.apiClient);
           tester.view.physicalSize = Size(width, 720);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.resetPhysicalSize);

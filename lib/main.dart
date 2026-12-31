@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:salatime/service/preference_cloud_sync.dart';
+import 'package:salatime/service/cloud/phone_cloud_backup.dart';
 import 'package:salatime/service/reading/reading_progress_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -76,8 +76,8 @@ Future<void> _bootstrapApp() async {
   runApp(_sentryConfiguration.enabled ? SentryWidget(child: app) : app);
   // Optional Analytics initialization never delays the first prayer screen.
   unawaited(AppAnalyticsService.instance.initialize());
-  // Account/cloud failures never block offline prayer times or onboarding.
-  unawaited(PreferenceCloudSync.instance.initialize().catchError((_) {}));
+  // Backup failures never block offline prayer times or onboarding.
+  unawaited(PhoneCloudBackup.instance.initialize().catchError((_) {}));
   unawaited(ReadingProgressService.instance.initialize().catchError((_) {}));
 }
 

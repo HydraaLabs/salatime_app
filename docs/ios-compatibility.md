@@ -23,9 +23,7 @@ widget and Flutter framework target iOS
 | Personal notification sounds | Audio document picker, conversion of the first 29 seconds to a local CAF in Library/Sounds, stable filename across container changes, preview resolution. Limit: 25 MB input and 30 unique imported sounds. Files remain device-local. |
 | Qibla | Native heading uses true north when available and magnetic heading otherwise; motion/location updates stop when leaving the view. Accuracy and calibration require a physical iPhone. |
 | Automatic location changes | The opted-in iOS position stream uses low accuracy and a 1,500 metre filter. Background updates and the system location indicator are enabled only with Always permission; otherwise an allowed stream is foreground-only. Prayer recalculation still requires 3,000 metres of movement. No continuation after force-quit is guaranteed. |
-| Account and preference sync | Shared email account flow and Keychain token storage. The deployed API exposes email registration/reset. End-to-end iPhone login remains to be checked. |
-| Google login | The iOS OAuth client for `net.salatime.app` and backend `ios_client_id` are configured. The native flow uses the existing web server client ID as its token audience, preserving Android verification. The signed build also requires the matching reversed URL scheme and enable flag. A real iPhone login remains to be checked. |
-| Apple login | The Apple provider is configured and enabled for iOS. The signing key is stored outside the web root; its client-secret signature and the production web runtime's Apple token-endpoint access were checked. Apple login remains disabled on Android because no web Service ID is configured. A real iPhone authorization and account deletion/revocation remain to be checked. |
+| Reading history and settings backup | iCloud key-value storage in the user's own iCloud account; no SalaTime account or server. Restoration on a second physical iPhone is not verified yet. |
 | AI chat and name generation | Production API smoke checks returned HTTP 200, a nonempty chat reply and one requested name. These check backend availability, not every screen or response. |
 | Downloads / sharing | App Documents writes no longer request Android storage permission on iOS. Share sheets have a popover origin for iPad. |
 | Wallpaper | Download/share flow is shared. Directly applying a wallpaper remains Android-only; iPhone users select the saved image through iOS. |
@@ -89,7 +87,7 @@ Before claiming iPhone parity, record results on a signed physical-device build:
 | Prayer notifications | Receive adhan and before/after/additional reminders in foreground, background, and with the phone locked; check silent/Focus behavior and imported audio. Reopen after the rolling schedule expires and confirm renewal. |
 | Quran and audio | Read/bookmark/check passages offline; resume cloud synchronization when online; play/pause Quran with lock-screen audio controls. |
 | Location and Qibla | Revoke/regrant location, change manual city, move with auto-update enabled, rotate/calibrate the compass, and leave the screen to stop sensors. |
-| Account | Complete email, enabled provider logins, logout/relogin, account deletion, and preference restoration. |
+| Backup | Read and change a setting, then install on a second iPhone with the same iCloud account: both come back. |
 | iPad | Check both orientations, text scaling, calendar export, and share sheets. |
 
 An adhan notification's short audio excerpt, the rolling notification window,
@@ -141,23 +139,10 @@ availability; they do not prove complete downloads or audio playback on iPhone.
 3. Enable an identical App Group for both targets. Copy
    `ios/Flutter/SalaTime.local.xcconfig.example` to the ignored
    `ios/Flutter/SalaTime.local.xcconfig` and set `SALATIME_APP_GROUP`.
-   Runner's Keychain access group and Sign in with Apple entitlement also need
-   to be allowed by its provisioning profile.
-4. For Google, create an **iOS** OAuth client for the Runner bundle ID and set
-   `SALATIME_GOOGLE_REVERSED_CLIENT_ID` in the local xcconfig. Set the matching
-   public iOS client ID and server client ID in your backend configuration.
-   Do not put OAuth client secrets into the app.
-5. Enable Google/Apple only after their provider configuration is complete:
-
-   ```bash
-   flutter build ipa --release \
-     --dart-define=SALATIME_GOOGLE_IOS_ENABLED=true \
-     --dart-define=SALATIME_APPLE_IOS_ENABLED=true
-   ```
-
-   Omit either flag if that provider is not configured. Use your own backend
-   through `SALATIME_API_URL` when building a fork.
-6. Install with your registered-device provisioning or distribute through
+   Runner's Keychain access group and iCloud key-value storage also need to be
+   allowed by its provisioning profile.
+4. Build with `flutter build ipa --release`.
+5. Install with your registered-device provisioning or distribute through
    TestFlight after Apple processing. An unsigned simulator `.app` cannot be
    installed on a physical iPhone.
 
@@ -196,4 +181,3 @@ unit tests alone.
 - [WidgetKit refresh policy](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date/)
 - [Notification sound requirements](https://developer.apple.com/documentation/usernotifications/unnotificationsound)
 - [Flutter UIScene migration](https://docs.flutter.dev/release/breaking-changes/uiscenedelegate)
-- [Google Sign-In for iOS](https://developers.google.com/identity/sign-in/ios/start-integrating)

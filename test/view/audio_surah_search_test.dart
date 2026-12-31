@@ -5,14 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:salatime/controller/audio_player_controller.dart';
 import 'package:salatime/controller/home_layout_controller.dart';
-import 'package:salatime/data/api/api_client.dart';
 import 'package:salatime/helper/quran_chapter_catalog.dart';
 import 'package:salatime/view/screens/audio/audio_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Audio extends AudioPlayerController {
-  _Audio(ApiClient client)
-    : super(apiClient: client, audioHandler: BaseAudioHandler());
+  _Audio() : super(audioHandler: BaseAudioHandler());
   final originalQueue = const [
     MediaItem(id: 'one', title: 'Al-Fatihah', extras: {'chapterId': 1}),
     MediaItem(id: 'two', title: 'Al-Baqarah', extras: {'chapterId': 2}),
@@ -54,9 +52,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     Get.put(HomeLayoutController(sharedPreferences: prefs));
-    audio = _Audio(
-      ApiClient(appBaseUrl: 'https://example.com', sharedPreferences: prefs),
-    );
+    audio = _Audio();
     Get.put<AudioPlayerController>(audio);
   });
   tearDown(Get.reset);

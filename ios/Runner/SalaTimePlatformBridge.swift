@@ -5,10 +5,12 @@ import UniformTypeIdentifiers
 import AVFoundation
 import CryptoKit
 import StoreKit
+import Security
 
 final class SalaTimePlatformBridge: NSObject, UIDocumentPickerDelegate, SKStoreProductViewControllerDelegate {
     private var channels: [FlutterMethodChannel] = []
     private var importResult: FlutterResult?
+    private var backupObserver: NSObjectProtocol?
     private var productPageOpening = false
     static let appStoreID = 6812923710
     private var presenter: UIViewController? {
@@ -45,7 +47,63 @@ final class SalaTimePlatformBridge: NSObject, UIDocumentPickerDelegate, SKStoreP
                 result(["storeCountry": country, "systemVersion": UIDevice.current.systemVersion])
             }
         }
-        channels = [widget, schedule, sounds, updates]
+        let backup = FlutterMethodChannel(name: "net.salatime.app/cloud_backup", binaryMessenger: messenger)
+        backup.setMethodCallHandler { [weak self] call, result in self?.backup(call, result: result) }
+        channels = [widget, schedule, sounds, updates, backup]
+        backupObserver = NotificationCenter.default.addObserver(
+            forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+            object: NSUbiquitousKeyValueStore.default, queue: .main
+        ) { [weak backup] notification in
+            let reason = notification.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int
+            guard reason != NSUbiquitousKeyValueStoreQuotaViolationChange else { return }
+            backup?.invokeMethod("changed", arguments: Self.backupChange(reason))
+        }
+        NSUbiquitousKeyValueStore.default.synchronize()
+        Self.removeAccountSession()
+    }
+
+    deinit {
+        if let observer = backupObserver { NotificationCenter.default.removeObserver(observer) }
+    }
+
+    /// The first download and a change of iCloud user replace the whole copy;
+    /// any other change is an edit made on another device.
+    static func backupChange(_ reason: Int?) -> String {
+        reason == NSUbiquitousKeyValueStoreInitialSyncChange || reason == NSUbiquitousKeyValueStoreAccountChange
+            ? "replaced" : "edited"
+    }
+
+    static let backupKeys: Set<String> = ["settings_v1", "readings_v1"]
+
+    /// The copy lives in the user's own iCloud. Without iCloud, the system
+    /// keeps these values on the phone and nothing is lost.
+    private func backup(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+        let store = NSUbiquitousKeyValueStore.default
+        switch call.method {
+        case "read":
+            var values: [String: Any] = [:]
+            for key in Self.backupKeys {
+                if let data = store.data(forKey: key) { values[key] = FlutterStandardTypedData(bytes: data) }
+            }
+            result(values)
+        case "write":
+            guard let arguments = call.arguments as? [String: Any],
+                  let key = arguments["key"] as? String, Self.backupKeys.contains(key),
+                  let value = arguments["value"] as? FlutterStandardTypedData else {
+                result(FlutterError(code: "invalid_backup", message: nil, details: nil)); return
+            }
+            store.set(value.data, forKey: key)
+            store.synchronize()
+            result(nil)
+        default: result(FlutterMethodNotImplemented)
+        }
+    }
+
+    /// Versions up to 1.0.40 kept a sign-in token in the Keychain.
+    private static func removeAccountSession() {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                    kSecAttrService as String: "flutter_secure_storage_service"]
+        SecItemDelete(query as CFDictionary)
     }
 
 
