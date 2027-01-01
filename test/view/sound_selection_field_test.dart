@@ -121,4 +121,118 @@ void main() {
       },
     );
   }
+
+  group('opens on the sound in use', () {
+    Future<void> openLibrary(
+      WidgetTester tester, {
+      required String selectedKey,
+      List<Map<String, String>>? sounds,
+      double textScale = 1,
+    }) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        GetMaterialApp(
+          locale: const Locale('fr'),
+          translations: _Translations(),
+          theme: modernDark,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: SoundSelectionField(
+              selectedKey: selectedKey,
+              label: 'reminder_sound'.tr,
+              sounds: sounds,
+              onChanged: (_) {},
+              onPreview: (_) async {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(InputDecorator));
+      await tester.pumpAndSettle();
+    }
+
+    final results = find.byKey(const ValueKey('sound_library_results'));
+
+    void expectFullyVisible(WidgetTester tester, String key) {
+      final choice = find.byKey(ValueKey('sound_choice_$key'));
+      expect(choice, findsOneWidget);
+      final tile = tester.getRect(choice);
+      final list = tester.getRect(results);
+      expect(tile.top, greaterThanOrEqualTo(list.top));
+      expect(tile.bottom, lessThanOrEqualTo(list.bottom));
+    }
+
+    testWidgets('centers a sound from the middle of the library', (
+      tester,
+    ) async {
+      const sounds = NotiSoundController.bundledSounds;
+      final key = sounds[sounds.length ~/ 2]['key']!;
+      await openLibrary(tester, selectedKey: key);
+      expectFullyVisible(tester, key);
+      expect(
+        tester.getCenter(find.byKey(ValueKey('sound_choice_$key'))).dy,
+        closeTo(tester.getCenter(results).dy, 1),
+      );
+    });
+
+    testWidgets('shows the last sound without blank space below it', (
+      tester,
+    ) async {
+      final key = NotiSoundController.bundledSounds.last['key']!;
+      await openLibrary(tester, selectedKey: key);
+      expectFullyVisible(tester, key);
+      expect(
+        tester.getRect(find.byKey(ValueKey('sound_choice_$key'))).bottom,
+        closeTo(tester.getRect(results).bottom, 1),
+      );
+    });
+
+    testWidgets('reaches personal sounds whose long names wrap', (
+      tester,
+    ) async {
+      final sounds = [
+        ...NotiSoundController.bundledSounds,
+        for (var i = 0; i < 40; i++)
+          {
+            'key': 'custom_$i',
+            'name': 'Enregistrement personnel de la mosquée ' * 4,
+            'path': 'custom_$i',
+          },
+      ];
+      await openLibrary(
+        tester,
+        selectedKey: 'custom_20',
+        sounds: sounds,
+        textScale: 2,
+      );
+      expectFullyVisible(tester, 'custom_20');
+    });
+
+    testWidgets('searching does not jump back to the sound in use', (
+      tester,
+    ) async {
+      final key = NotiSoundController.bundledSounds.last['key']!;
+      await openLibrary(tester, selectedKey: key);
+      await tester.enterText(
+        find.byKey(const ValueKey('sound_library_search')),
+        'a',
+      );
+      await tester.pumpAndSettle();
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(of: results, matching: find.byType(Scrollable)),
+          )
+          .position;
+      expect(position.pixels, 0);
+    });
+  });
 }
