@@ -152,7 +152,37 @@ class _SoundLibraryDialog extends StatefulWidget {
 }
 
 class _SoundLibraryDialogState extends State<_SoundLibraryDialog> {
+  final _scrollController = ScrollController();
+  final _selectedTileKey = GlobalKey();
   String _query = '';
+
+  /// True for the first frame only, which lays out every row: their heights
+  /// vary, so this is what gives the exact position of the sound in use.
+  bool _locatingSelected = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final tile = _selectedTileKey.currentContext?.findRenderObject();
+      if (tile != null) {
+        _scrollController.position.ensureVisible(tile, alignment: .5);
+      }
+      setState(() => _locatingSelected = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _search(String value) {
+    setState(() => _query = value);
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+  }
 
   String _searchable(String text) {
     var value = text.toLowerCase().replaceAll(
@@ -235,7 +265,7 @@ class _SoundLibraryDialogState extends State<_SoundLibraryDialog> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: TextField(
                   key: const ValueKey('sound_library_search'),
-                  onChanged: (value) => setState(() => _query = value),
+                  onChanged: _search,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.search),
@@ -260,6 +290,8 @@ class _SoundLibraryDialogState extends State<_SoundLibraryDialog> {
                       )
                     : ListView.separated(
                         key: const ValueKey('sound_library_results'),
+                        controller: _scrollController,
+                        cacheExtent: _locatingSelected ? 1e6 : null,
                         keyboardDismissBehavior:
                             ScrollViewKeyboardDismissBehavior.onDrag,
                         itemCount: matches.length,
@@ -267,7 +299,7 @@ class _SoundLibraryDialogState extends State<_SoundLibraryDialog> {
                         itemBuilder: (context, index) {
                           final sound = matches[index];
                           final selected = sound['key'] == widget.selectedKey;
-                          return ListTile(
+                          final tile = ListTile(
                             key: ValueKey('sound_choice_${sound['key']}'),
                             selected: selected,
                             contentPadding: const EdgeInsetsDirectional.only(
@@ -293,6 +325,9 @@ class _SoundLibraryDialogState extends State<_SoundLibraryDialog> {
                                   ),
                             onTap: () => Navigator.pop(context, sound['key']),
                           );
+                          return selected
+                              ? KeyedSubtree(key: _selectedTileKey, child: tile)
+                              : tile;
                         },
                       ),
               ),
