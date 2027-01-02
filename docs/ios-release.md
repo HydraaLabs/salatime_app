@@ -18,8 +18,9 @@ Register these explicit identifiers on the same Apple Developer team:
 Both targets use `group.net.salatime.app`. The App Store provisioning profiles
 must include that group, match the installed Apple Distribution certificate,
 and remain valid for more than 24 hours. The app profile must also permit iCloud
-key-value storage and the app's Keychain group: enable iCloud on the App ID, then
-regenerate the profile and update `IOS_APP_PROFILE_BASE64`. Development, ad hoc and enterprise profiles
+key-value storage and the app's Keychain group. `tool/ios_app_profile.py` gets it from
+Apple during the release: it enables iCloud on the App ID and creates the profile if
+they are missing. Development, ad hoc and enterprise profiles
 are rejected before compilation.
 
 Create the matching app record in App Store Connect before uploading.
@@ -35,11 +36,11 @@ Set repository secrets through GitHub's encrypted secret interface:
 | `ASC_ISSUER_ID` | App Store Connect issuer UUID |
 | `IOS_DISTRIBUTION_P12_BASE64` | Single-line base64 of the Apple Distribution certificate and private key in PKCS#12 format |
 | `IOS_DISTRIBUTION_P12_PASSWORD` | Password protecting that PKCS#12 file |
-| `IOS_APP_PROFILE_BASE64` | Single-line base64 of the app's App Store provisioning profile |
 | `IOS_WIDGET_PROFILE_BASE64` | Single-line base64 of the widget's App Store provisioning profile |
 
 Set repository variable `IOS_TEAM_ID` to the Apple Developer team ID. The API
-key needs permission to upload to the corresponding App Store Connect app.
+key needs permission to upload to the corresponding App Store Connect app and to
+manage identifiers and profiles.
 Never paste key material into issues, logs, workflow inputs or this repository.
 
 ## Build and upload
