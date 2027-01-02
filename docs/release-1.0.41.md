@@ -1,12 +1,13 @@
 # SalaTime 1.0.41 : l'app sans salatime.net
 
-iOS : `1.0.41 (51)`, TestFlight. Android : `1.0.41+51`, pas encore envoyée.
+iOS : `1.0.41 (52)`, TestFlight (remplace la 51). Android : `1.0.41+52`, pas encore envoyée.
 
 ## Contenu
 
 - Hadiths, villes, récitateurs, douas et réglages intégrés à l'app (PR #11 et #12).
 - Comptes remplacés par iCloud (iPhone) et la sauvegarde Google (Android).
 - Réglages > « Retrouver un ancien compte » pour les données restées sur le serveur.
+- La liste des sons s’ouvre sur le son utilisé (PR #14).
 
 ## Avant la publication publique
 

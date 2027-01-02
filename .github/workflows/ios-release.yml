@@ -16,7 +16,7 @@ on:
       build_number:
         description: Unique CFBundleVersion for this upload
         required: true
-        default: '51'
+        default: '52'
         type: string
       upload_to_testflight:
         description: Upload the validated IPA to App Store Connect
